@@ -11,20 +11,24 @@ import HandshakeOutlinedIcon from "@mui/icons-material/HandshakeOutlined";
 import PendingActionsOutlinedIcon from "@mui/icons-material/PendingActionsOutlined";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 
 export type MoreEntry = {
   key: string;
   label: string;
   Icon: typeof DescriptionOutlinedIcon;
   onClick: () => void;
+  // Entries sharing a section are listed together under its heading (Admin).
+  section?: string;
 };
 
 // What the More tab opens, in order. Work Diary, Reports, Compliance Center, Payments,
 // Contracts, Timesheets, the organization's Productivity Reports, Team Members and Billing & Payments (an office user's) and My Profile only appear when the platform
-// has them on for this user (see Messenger).
+// has them on for this user (see Messenger). A Swiss Monkey admin's pages (Ops Assistant, …) come
+// last, under an Admin heading, just above Settings.
 export const moreEntries = ({
   openFiles, openWorkDiary, openReports, openPayments, openCompliance, openContracts, openTimesheets, openOrgReports, openTeam, openBilling,
-  openProfile, openSettings,
+  openProfile, openOpsAssistant, openSettings,
 }: {
   openFiles: () => void;
   openWorkDiary?: () => void;
@@ -37,6 +41,7 @@ export const moreEntries = ({
   openTeam?: () => void;
   openBilling?: () => void;
   openProfile?: () => void;
+  openOpsAssistant?: () => void;
   openSettings: () => void;
 }): MoreEntry[] => [
   { key: "files", label: "Files", Icon: DescriptionOutlinedIcon, onClick: openFiles },
@@ -50,13 +55,27 @@ export const moreEntries = ({
   ...(openTeam ? [{ key: "team", label: "Team Members", Icon: GroupsOutlinedIcon, onClick: openTeam }] : []),
   ...(openBilling ? [{ key: "billing", label: "Billing & Payments", Icon: ReceiptLongOutlinedIcon, onClick: openBilling }] : []),
   ...(openProfile ? [{ key: "profile", label: "My Profile", Icon: PersonOutlineRoundedIcon, onClick: openProfile }] : []),
+  ...(openOpsAssistant ? [{
+    key: "opsAssistant", label: "Ops Assistant", Icon: AutoAwesomeOutlinedIcon, onClick: openOpsAssistant, section: "Admin",
+  }] : []),
   { key: "settings", label: "Settings", Icon: SettingsOutlinedIcon, onClick: openSettings },
 ];
 
 // The More tab: everything that doesn't get its own bottom-bar button, as a list.
 const MoreMenu = ({ entries }: { entries: MoreEntry[] }) => (
   <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 2, pt: 1 }}>
-    {entries.map(({ key, label, Icon, onClick }) => (
+    {entries.map(({ key, label, Icon, onClick, section }, index) => [
+      section && section !== entries[index - 1]?.section && (
+        <Typography
+          key={`section-${section}`}
+          sx={{
+            pt: 3, pb: 0.5, fontFamily: "Lato", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em",
+            textTransform: "uppercase", color: "#88888C",
+          }}
+        >
+          {section}
+        </Typography>
+      ),
       <Box
         key={key}
         role="button"
@@ -74,8 +93,8 @@ const MoreMenu = ({ entries }: { entries: MoreEntry[] }) => (
         <Icon sx={{ fontSize: 24, color: "#5E00FF" }} />
         <Typography sx={{ flex: 1, fontFamily: "Lato", fontSize: 16, fontWeight: 500 }}>{label}</Typography>
         <ChevronRightRoundedIcon sx={{ color: "#BCBCC5" }} />
-      </Box>
-    ))}
+      </Box>,
+    ])}
   </Box>
 );
 

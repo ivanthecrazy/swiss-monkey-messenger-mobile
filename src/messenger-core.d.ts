@@ -249,6 +249,10 @@ declare module "@regimenthq/messenger-core" {
     refreshSignal?: unknown;
   }>;
 
+  // Admin → Ops Assistant (ENABLE_APP_OPS_ASSISTANT): an admin's question-and-answer thread.
+  // Loads its own data and fills its parent's height.
+  export const OpsAssistantContent: ComponentType<Record<string, never>>;
+
   // The organization's Productivity Reports (ENABLE_APP_ORG_REPORTS): every professional's
   // daily reports, then one to read. Key it by the slug. Attachments open through onOpenFile.
   export const OrganizationReportsScreen: ComponentType<{

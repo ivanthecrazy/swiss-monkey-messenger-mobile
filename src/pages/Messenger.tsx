@@ -31,6 +31,7 @@ import OrganizationContracts from "../components/OrganizationContracts.tsx";
 import OrganizationTimesheets from "../components/OrganizationTimesheets.tsx";
 import OrganizationReports from "../components/OrganizationReports.tsx";
 import OrganizationPill from "../components/OrganizationPill.tsx";
+import OpsAssistant from "../components/OpsAssistant.tsx";
 
 // Single-pane mobile messenger. A bottom nav switches between Chats (grouped list +
 // search), Alerts, More and — for pros — Home; More lists the rest (Files, and for
@@ -54,6 +55,7 @@ const MORE_TITLES: Partial<Record<MessengerTab, string>> = {
   contracts: "",
   timesheets: "",
   orgReports: "",
+  opsAssistant: "",
 };
 
 const Messenger = () => {
@@ -109,6 +111,8 @@ const Messenger = () => {
   // Its Productivity Reports (ENABLE_APP_ORG_REPORTS), for those with access to reports.
   const [orgReportsEnabled, setOrgReportsEnabled] = useState(false);
   const showOrgReports = orgReportsEnabled && Boolean(currentOrganization?.permissions.access_reports || allOrganizations);
+  // Admin pages under More's Admin heading; the server turns each on for admins only.
+  const [showOpsAssistant, setShowOpsAssistant] = useState(false);
   // Billing's timer links open the Timesheets on that week and professional.
   const [timesheetsLink, setTimesheetsLink] = useState<{ startDate: string; userId: number | string } | null>(null);
   const showContracts = orgContractsEnabled
@@ -132,7 +136,7 @@ const Messenger = () => {
       enable_app_dashboard?: boolean; enable_work_diary?: boolean; enable_productivity_reports?: boolean;
       enable_payments?: boolean; enable_compliance_center?: boolean; enable_org_billing?: boolean;
       enable_org_team?: boolean; enable_org_contracts?: boolean; enable_org_timesheets?: boolean;
-      enable_org_reports?: boolean;
+      enable_org_reports?: boolean; enable_ops_assistant?: boolean;
     }>("config")
       .then((cfg) => {
         setDashboardEnabled(cfg?.enable_app_dashboard === true);
@@ -146,6 +150,7 @@ const Messenger = () => {
         setOrgContractsEnabled(!isContractor && cfg?.enable_org_contracts === true);
         setOrgTimesheetsEnabled(!isContractor && cfg?.enable_org_timesheets === true);
         setOrgReportsEnabled(!isContractor && cfg?.enable_org_reports === true);
+        setShowOpsAssistant(cfg?.enable_ops_assistant === true);
         if (cfg?.enable_work_diary !== true) return;
         fetchDiaryPositions()
           .then((positions) => setShowWorkDiary(positions.length > 0))
@@ -542,6 +547,7 @@ const Messenger = () => {
                     openTeam: showTeam ? () => setTab("team") : undefined,
                     openBilling: showBilling ? () => setTab("billing") : undefined,
                     openProfile: showProfile ? () => setProfileOpen(true) : undefined,
+                    openOpsAssistant: showOpsAssistant ? () => setTab("opsAssistant") : undefined,
                     openSettings: () => navigate("/settings"),
                   })}
                 />
@@ -593,6 +599,8 @@ const Messenger = () => {
               {tab === "orgReports" && orgReportsEnabled && (
                 <OrganizationReports onOpenUrl={(url) => { Browser.open({ url }); }} />
               )}
+
+              {tab === "opsAssistant" && showOpsAssistant && <OpsAssistant />}
 
               {tab === "billing" && showBilling && (
                 <OrganizationBilling
