@@ -253,6 +253,10 @@ declare module "@regimenthq/messenger-core" {
   // Loads its own data and fills its parent's height.
   export const OpsAssistantContent: ComponentType<Record<string, never>>;
 
+  // Admin → Dashboard (ENABLE_APP_ADMIN_DASHBOARD): loads its own data. onExport is the
+  // web's XLS download; the apps pass none, which hides the buttons.
+  export const AdminDashboardContent: ComponentType<{ onExport?: (args: { metrics: unknown; metricConfig: unknown }) => void }>;
+
   // The organization's Productivity Reports (ENABLE_APP_ORG_REPORTS): every professional's
   // daily reports, then one to read. Key it by the slug. Attachments open through onOpenFile.
   export const OrganizationReportsScreen: ComponentType<{

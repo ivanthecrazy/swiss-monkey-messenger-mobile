@@ -12,6 +12,7 @@ import PendingActionsOutlinedIcon from "@mui/icons-material/PendingActionsOutlin
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
 
 export type MoreEntry = {
   key: string;
@@ -25,10 +26,10 @@ export type MoreEntry = {
 // What the More tab opens, in order. Work Diary, Reports, Compliance Center, Payments,
 // Contracts, Timesheets, the organization's Productivity Reports, Team Members and Billing & Payments (an office user's) and My Profile only appear when the platform
 // has them on for this user (see Messenger). A Swiss Monkey admin's pages (Ops Assistant, …) come
-// last, under an Admin heading, just above Settings.
+// last, under an Admin heading (Dashboard first, as on the web), just above Settings.
 export const moreEntries = ({
   openFiles, openWorkDiary, openReports, openPayments, openCompliance, openContracts, openTimesheets, openOrgReports, openTeam, openBilling,
-  openProfile, openOpsAssistant, openSettings,
+  openProfile, openAdminDashboard, openOpsAssistant, openSettings,
 }: {
   openFiles: () => void;
   openWorkDiary?: () => void;
@@ -41,6 +42,7 @@ export const moreEntries = ({
   openTeam?: () => void;
   openBilling?: () => void;
   openProfile?: () => void;
+  openAdminDashboard?: () => void;
   openOpsAssistant?: () => void;
   openSettings: () => void;
 }): MoreEntry[] => [
@@ -55,6 +57,9 @@ export const moreEntries = ({
   ...(openTeam ? [{ key: "team", label: "Team Members", Icon: GroupsOutlinedIcon, onClick: openTeam }] : []),
   ...(openBilling ? [{ key: "billing", label: "Billing & Payments", Icon: ReceiptLongOutlinedIcon, onClick: openBilling }] : []),
   ...(openProfile ? [{ key: "profile", label: "My Profile", Icon: PersonOutlineRoundedIcon, onClick: openProfile }] : []),
+  ...(openAdminDashboard ? [{
+    key: "adminDashboard", label: "Dashboard", Icon: SpaceDashboardOutlinedIcon, onClick: openAdminDashboard, section: "Admin",
+  }] : []),
   ...(openOpsAssistant ? [{
     key: "opsAssistant", label: "Ops Assistant", Icon: AutoAwesomeOutlinedIcon, onClick: openOpsAssistant, section: "Admin",
   }] : []),
