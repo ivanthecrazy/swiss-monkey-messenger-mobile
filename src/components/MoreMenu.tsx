@@ -13,6 +13,13 @@ import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
+import WorkHistoryOutlinedIcon from "@mui/icons-material/WorkHistoryOutlined";
+import RequestQuoteOutlinedIcon from "@mui/icons-material/RequestQuoteOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import MoreTimeOutlinedIcon from "@mui/icons-material/MoreTimeOutlined";
+import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import CorporateFareOutlinedIcon from "@mui/icons-material/CorporateFareOutlined";
 
 export type MoreEntry = {
   key: string;
@@ -29,7 +36,8 @@ export type MoreEntry = {
 // last, under an Admin heading (Dashboard first, as on the web), just above Settings.
 export const moreEntries = ({
   openFiles, openWorkDiary, openReports, openPayments, openCompliance, openContracts, openTimesheets, openOrgReports, openTeam, openBilling,
-  openProfile, openAdminDashboard, openOpsAssistant, openSettings,
+  openProfile, openAdminDashboard, openOpsAssistant, openAdminTimeTracking, openAdminPaymentDashboard, openAdminAllPayments, openAdminPositions,
+  openAdminManualTimeRequests, openAdminConfirmationRequests, openAdminOrganizations, openSettings,
 }: {
   openFiles: () => void;
   openWorkDiary?: () => void;
@@ -44,6 +52,13 @@ export const moreEntries = ({
   openProfile?: () => void;
   openAdminDashboard?: () => void;
   openOpsAssistant?: () => void;
+  openAdminTimeTracking?: () => void;
+  openAdminPaymentDashboard?: () => void;
+  openAdminAllPayments?: () => void;
+  openAdminPositions?: () => void;
+  openAdminManualTimeRequests?: () => void;
+  openAdminConfirmationRequests?: () => void;
+  openAdminOrganizations?: () => void;
   openSettings: () => void;
 }): MoreEntry[] => [
   { key: "files", label: "Files", Icon: DescriptionOutlinedIcon, onClick: openFiles },
@@ -62,6 +77,30 @@ export const moreEntries = ({
   }] : []),
   ...(openOpsAssistant ? [{
     key: "opsAssistant", label: "Ops Assistant", Icon: AutoAwesomeOutlinedIcon, onClick: openOpsAssistant, section: "Admin",
+  }] : []),
+  ...(openAdminTimeTracking ? [{
+    key: "adminTimeTracking", label: "Time Tracking", Icon: WorkHistoryOutlinedIcon, onClick: openAdminTimeTracking, section: "Admin",
+  }] : []),
+  ...(openAdminPaymentDashboard ? [{
+    key: "adminPaymentDashboard", label: "Payment Dashboard", Icon: RequestQuoteOutlinedIcon, onClick: openAdminPaymentDashboard, section: "Admin",
+  }] : []),
+  ...(openAdminAllPayments ? [{
+    key: "adminAllPayments", label: "All Payments", Icon: AccountBalanceWalletOutlinedIcon, onClick: openAdminAllPayments, section: "Admin",
+  }] : []),
+  ...(openAdminPositions ? [{
+    key: "adminPositions", label: "Positions", Icon: BadgeOutlinedIcon, onClick: openAdminPositions, section: "Admin",
+  }] : []),
+  ...(openAdminManualTimeRequests ? [{
+    key: "adminManualTimeRequests", label: "Manual Time Requests", Icon: MoreTimeOutlinedIcon,
+    onClick: openAdminManualTimeRequests, section: "Admin",
+  }] : []),
+  ...(openAdminConfirmationRequests ? [{
+    key: "adminConfirmationRequests", label: "Confirmation Requests", Icon: FactCheckOutlinedIcon,
+    onClick: openAdminConfirmationRequests, section: "Admin",
+  }] : []),
+  ...(openAdminOrganizations ? [{
+    key: "adminOrganizations", label: "Organizations", Icon: CorporateFareOutlinedIcon,
+    onClick: openAdminOrganizations, section: "Admin",
   }] : []),
   { key: "settings", label: "Settings", Icon: SettingsOutlinedIcon, onClick: openSettings },
 ];

@@ -8,10 +8,12 @@ import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 // the rest live under More (see MoreMenu), which stays highlighted while one is open.
 export type MessengerTab =
   "home" | "chats" | "alerts" | "more" | "files" | "time" | "reports" | "payments" | "compliance" | "billing" | "team" | "contracts" | "timesheets"
-  | "orgReports" | "opsAssistant" | "adminDashboard";
+  | "orgReports" | "opsAssistant" | "adminDashboard" | "adminTimeTracking" | "adminPaymentDashboard" | "adminAllPayments" | "adminPositions"
+  | "adminManualTimeRequests" | "adminConfirmationRequests" | "adminOrganizations";
 
 export const MORE_TABS: MessengerTab[] = ["more", "files", "time", "reports", "payments", "compliance", "billing", "team", "contracts", "timesheets",
-  "orgReports", "opsAssistant", "adminDashboard"];
+  "orgReports", "opsAssistant", "adminDashboard", "adminTimeTracking", "adminPaymentDashboard", "adminAllPayments", "adminPositions",
+  "adminManualTimeRequests", "adminConfirmationRequests", "adminOrganizations"];
 
 type BarKey = "home" | "chats" | "alerts" | "more";
 

@@ -257,6 +257,73 @@ declare module "@regimenthq/messenger-core" {
   // web's XLS download; the apps pass none, which hides the buttons.
   export const AdminDashboardContent: ComponentType<{ onExport?: (args: { metrics: unknown; metricConfig: unknown }) => void }>;
 
+  // Admin → Time Tracking (ENABLE_APP_ADMIN_TIME_TRACKING): loads its own data. onOpenWebPath
+  // opens the admin user/organization and office pages, which stay on the web.
+  export const TimeTrackingDashboardContent: ComponentType<{
+    onOpenWebPath?: (path: string) => void;
+    showTitle?: boolean;
+  }>;
+
+  // Admin → Payment Dashboard (ENABLE_APP_ADMIN_PAYMENT_DASHBOARD): loads its own data.
+  // onOpenWebPath opens the admin user/organization pages, receipts and the positions CSV,
+  // which stay on the web.
+  export const PaymentDashboardContent: ComponentType<{
+    onOpenWebPath?: (path: string) => void;
+    showTitle?: boolean;
+  }>;
+
+  // Admin → All Payments (ENABLE_APP_ADMIN_ALL_PAYMENTS): loads its own data. onOpenWebPath
+  // opens the admin user/organization pages and receipts, which stay on the web.
+  export const AllPaymentsContent: ComponentType<{
+    onOpenWebPath?: (path: string) => void;
+    showTitle?: boolean;
+  }>;
+
+  // Admin → Positions (ENABLE_APP_ADMIN_POSITIONS): loads its own data. onOpenWebPath opens the
+  // admin pages, Letters of Engagement and the CSV (which stay on the web); onOpenUrl a note's
+  // attachment; onOpenChat the support chat with a professional, in the app's own Messages.
+  export const AdminPositionsContent: ComponentType<{
+    onOpenWebPath?: (path: string) => void;
+    onOpenUrl?: (url: string) => void;
+    onOpenChat?: (chatId: number) => void;
+    showTitle?: boolean;
+  }>;
+
+  // Admin → Manual Time Requests (ENABLE_APP_ADMIN_MANUAL_TIME_REQUESTS): loads its own data.
+  // onOpenWebPath opens the admin user/organization pages (which stay on the web); onOpenUrl a
+  // request's attachment.
+  export const AdminManualTimeRequestsContent: ComponentType<{
+    onOpenWebPath?: (path: string) => void;
+    onOpenUrl?: (url: string) => void;
+    showTitle?: boolean;
+  }>;
+
+  // Admin → Confirmation Requests (ENABLE_APP_ADMIN_CONFIRMATION_REQUESTS): loads its own data.
+  // onOpenWebPath opens a practice's job management (which stays on the web).
+  export const ConfirmationRequestsContent: ComponentType<{
+    onOpenWebPath?: (path: string) => void;
+    showTitle?: boolean;
+  }>;
+
+  // Admin → Organizations (ENABLE_APP_ADMIN_ORGANIZATIONS): the list and one organization's page,
+  // each loading its own data. onOpenOrganization shows an organization's page in place;
+  // onOpenChat opens the support chat with its owner in Chats; onOpenWebPath opens admin user pages
+  // and receipts (which stay on the web); onOpenUrl Stripe and attachments.
+  export const AdminOrganizationsContent: ComponentType<{
+    onOpenOrganization?: (id: number) => void;
+    onOpenChat?: (chatId: number) => void;
+    onOpenWebPath?: (path: string) => void;
+    onOpenUrl?: (url: string) => void;
+    showTitle?: boolean;
+  }>;
+  export const AdminOrganizationContent: ComponentType<{
+    organizationId: number;
+    onBack?: () => void;
+    onOpenWebPath?: (path: string) => void;
+    onOpenUrl?: (url: string) => void;
+    showTitle?: boolean;
+  }>;
+
   // The organization's Productivity Reports (ENABLE_APP_ORG_REPORTS): every professional's
   // daily reports, then one to read. Key it by the slug. Attachments open through onOpenFile.
   export const OrganizationReportsScreen: ComponentType<{

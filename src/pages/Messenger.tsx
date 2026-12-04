@@ -33,6 +33,13 @@ import OrganizationReports from "../components/OrganizationReports.tsx";
 import OrganizationPill from "../components/OrganizationPill.tsx";
 import OpsAssistant from "../components/OpsAssistant.tsx";
 import AdminDashboard from "../components/AdminDashboard.tsx";
+import AdminTimeTracking from "../components/AdminTimeTracking.tsx";
+import AdminPaymentDashboard from "../components/AdminPaymentDashboard.tsx";
+import AdminAllPayments from "../components/AdminAllPayments.tsx";
+import AdminPositions from "../components/AdminPositions.tsx";
+import AdminManualTimeRequests from "../components/AdminManualTimeRequests.tsx";
+import AdminConfirmationRequests from "../components/AdminConfirmationRequests.tsx";
+import AdminOrganizations from "../components/AdminOrganizations.tsx";
 
 // Single-pane mobile messenger. A bottom nav switches between Chats (grouped list +
 // search), Alerts, More and — for pros — Home; More lists the rest (Files, and for
@@ -58,6 +65,13 @@ const MORE_TITLES: Partial<Record<MessengerTab, string>> = {
   orgReports: "",
   opsAssistant: "",
   adminDashboard: "",
+  adminTimeTracking: "Time Tracking",
+  adminPaymentDashboard: "Payment Dashboard",
+  adminAllPayments: "All Payments",
+  adminPositions: "Positions",
+  adminManualTimeRequests: "Manual Time Requests",
+  adminConfirmationRequests: "Confirmation Requests",
+  adminOrganizations: "Organizations",
 };
 
 const Messenger = () => {
@@ -116,6 +130,13 @@ const Messenger = () => {
   // Admin pages under More's Admin heading; the server turns each on for admins only.
   const [showOpsAssistant, setShowOpsAssistant] = useState(false);
   const [showAdminDashboard, setShowAdminDashboard] = useState(false);
+  const [showAdminTimeTracking, setShowAdminTimeTracking] = useState(false);
+  const [showAdminPaymentDashboard, setShowAdminPaymentDashboard] = useState(false);
+  const [showAdminAllPayments, setShowAdminAllPayments] = useState(false);
+  const [showAdminPositions, setShowAdminPositions] = useState(false);
+  const [showAdminManualTimeRequests, setShowAdminManualTimeRequests] = useState(false);
+  const [showAdminConfirmationRequests, setShowAdminConfirmationRequests] = useState(false);
+  const [showAdminOrganizations, setShowAdminOrganizations] = useState(false);
   // Billing's timer links open the Timesheets on that week and professional.
   const [timesheetsLink, setTimesheetsLink] = useState<{ startDate: string; userId: number | string } | null>(null);
   const showContracts = orgContractsEnabled
@@ -140,6 +161,10 @@ const Messenger = () => {
       enable_payments?: boolean; enable_compliance_center?: boolean; enable_org_billing?: boolean;
       enable_org_team?: boolean; enable_org_contracts?: boolean; enable_org_timesheets?: boolean;
       enable_org_reports?: boolean; enable_ops_assistant?: boolean; enable_admin_dashboard?: boolean;
+      enable_admin_time_tracking?: boolean; enable_admin_payment_dashboard?: boolean;
+      enable_admin_all_payments?: boolean; enable_admin_positions?: boolean;
+      enable_admin_manual_time_requests?: boolean; enable_admin_confirmation_requests?: boolean;
+      enable_admin_organizations?: boolean;
     }>("config")
       .then((cfg) => {
         setDashboardEnabled(cfg?.enable_app_dashboard === true);
@@ -155,6 +180,13 @@ const Messenger = () => {
         setOrgReportsEnabled(!isContractor && cfg?.enable_org_reports === true);
         setShowOpsAssistant(cfg?.enable_ops_assistant === true);
         setShowAdminDashboard(cfg?.enable_admin_dashboard === true);
+        setShowAdminTimeTracking(cfg?.enable_admin_time_tracking === true);
+        setShowAdminPaymentDashboard(cfg?.enable_admin_payment_dashboard === true);
+        setShowAdminAllPayments(cfg?.enable_admin_all_payments === true);
+        setShowAdminPositions(cfg?.enable_admin_positions === true);
+        setShowAdminManualTimeRequests(cfg?.enable_admin_manual_time_requests === true);
+        setShowAdminConfirmationRequests(cfg?.enable_admin_confirmation_requests === true);
+        setShowAdminOrganizations(cfg?.enable_admin_organizations === true);
         if (cfg?.enable_work_diary !== true) return;
         fetchDiaryPositions()
           .then((positions) => setShowWorkDiary(positions.length > 0))
@@ -553,6 +585,15 @@ const Messenger = () => {
                     openProfile: showProfile ? () => setProfileOpen(true) : undefined,
                     openAdminDashboard: showAdminDashboard ? () => setTab("adminDashboard") : undefined,
                     openOpsAssistant: showOpsAssistant ? () => setTab("opsAssistant") : undefined,
+                    openAdminTimeTracking: showAdminTimeTracking ? () => setTab("adminTimeTracking") : undefined,
+                    openAdminPaymentDashboard: showAdminPaymentDashboard ? () => setTab("adminPaymentDashboard") : undefined,
+                    openAdminAllPayments: showAdminAllPayments ? () => setTab("adminAllPayments") : undefined,
+                    openAdminPositions: showAdminPositions ? () => setTab("adminPositions") : undefined,
+                    openAdminManualTimeRequests: showAdminManualTimeRequests
+                      ? () => setTab("adminManualTimeRequests") : undefined,
+                    openAdminConfirmationRequests: showAdminConfirmationRequests
+                      ? () => setTab("adminConfirmationRequests") : undefined,
+                    openAdminOrganizations: showAdminOrganizations ? () => setTab("adminOrganizations") : undefined,
                     openSettings: () => navigate("/settings"),
                   })}
                 />
@@ -608,6 +649,24 @@ const Messenger = () => {
               {tab === "opsAssistant" && showOpsAssistant && <OpsAssistant />}
 
               {tab === "adminDashboard" && showAdminDashboard && <AdminDashboard />}
+
+              {tab === "adminTimeTracking" && showAdminTimeTracking && <AdminTimeTracking />}
+
+              {tab === "adminPaymentDashboard" && showAdminPaymentDashboard && <AdminPaymentDashboard />}
+
+              {tab === "adminAllPayments" && showAdminAllPayments && <AdminAllPayments />}
+
+              {tab === "adminPositions" && showAdminPositions && (
+                <AdminPositions onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} />
+              )}
+
+              {tab === "adminManualTimeRequests" && showAdminManualTimeRequests && <AdminManualTimeRequests />}
+
+              {tab === "adminConfirmationRequests" && showAdminConfirmationRequests && <AdminConfirmationRequests />}
+
+              {tab === "adminOrganizations" && showAdminOrganizations && (
+                <AdminOrganizations onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} />
+              )}
 
               {tab === "billing" && showBilling && (
                 <OrganizationBilling
