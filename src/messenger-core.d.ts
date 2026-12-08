@@ -324,6 +324,58 @@ declare module "@regimenthq/messenger-core" {
     showTitle?: boolean;
   }>;
 
+  // Admin → Professionals (ENABLE_APP_ADMIN_PROFESSIONALS): every professional, searchable and
+  // filtered; loads its own data. onOpenChat opens the support chat with a professional in the
+  // app's own Chats; onOpenWebPath opens their public profile, profile editor and admin user page;
+  // onOpenUrl a note's attachment.
+  export const AdminProfessionalsContent: ComponentType<{
+    onOpenChat?: (chatId: number) => void;
+    onOpenWebPath?: (path: string) => void;
+    onOpenUrl?: (url: string) => void;
+    showTitle?: boolean;
+  }>;
+
+  // One professional for an admin (ENABLE_APP_ADMIN_PROFESSIONALS or ENABLE_APP_ADMIN_USERS); userId
+  // is the user's. The editor of their profile (saves to theirs), and the profile as practices see
+  // it (onOpenWebPath opens the editor and the admin user page). Both load their own data.
+  export const AdminProfessionalEditContent: ComponentType<{
+    userId: number;
+    onBack?: () => void;
+    showTitle?: boolean;
+  }>;
+  export const AdminProfessionalProfileContent: ComponentType<{
+    userId: number;
+    onBack: () => void;
+    onOpenWebPath: (path: string) => void;
+  }>;
+
+  // Admin → Users (ENABLE_APP_ADMIN_USERS): every account, and one user's page. Both load their own
+  // data. onOpenChat opens the support chat in Chats; onOpenWebPath the pages they link to (a user's
+  // page, their profile and editor, an organization).
+  export const AdminUsersContent: ComponentType<{
+    onOpenChat?: (chatId: number) => void;
+    onOpenWebPath?: (path: string) => void;
+    showTitle?: boolean;
+  }>;
+  export const AdminUserContent: ComponentType<{
+    userId: number;
+    initialOrganization?: string | number | null;
+    onBack?: () => void;
+    onOpenWebPath?: (path: string) => void;
+    onOpenUrl?: (url: string) => void;
+    showTitle?: boolean;
+  }>;
+
+  // The admin pages the app shows itself, by the web path the others link to, and whether
+  // /api/config has each on.
+  export type AdminAppPage = {
+    page: "user" | "professionalEdit" | "professionalProfile" | "organization";
+    id: number;
+    organizationId?: number;
+  };
+  export const adminAppPage: (path: string) => AdminAppPage | null;
+  export const adminAppPageEnabled: (target: AdminAppPage | null, config: Record<string, unknown> | null) => boolean;
+
   // The organization's Productivity Reports (ENABLE_APP_ORG_REPORTS): every professional's
   // daily reports, then one to read. Key it by the slug. Attachments open through onOpenFile.
   export const OrganizationReportsScreen: ComponentType<{

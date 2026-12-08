@@ -20,6 +20,8 @@ import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import MoreTimeOutlinedIcon from "@mui/icons-material/MoreTimeOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import CorporateFareOutlinedIcon from "@mui/icons-material/CorporateFareOutlined";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 
 export type MoreEntry = {
   key: string;
@@ -37,7 +39,8 @@ export type MoreEntry = {
 export const moreEntries = ({
   openFiles, openWorkDiary, openReports, openPayments, openCompliance, openContracts, openTimesheets, openOrgReports, openTeam, openBilling,
   openProfile, openAdminDashboard, openOpsAssistant, openAdminTimeTracking, openAdminPaymentDashboard, openAdminAllPayments, openAdminPositions,
-  openAdminManualTimeRequests, openAdminConfirmationRequests, openAdminOrganizations, openSettings,
+  openAdminManualTimeRequests, openAdminConfirmationRequests, openAdminOrganizations, openAdminProfessionals, openAdminUsers,
+  openSettings,
 }: {
   openFiles: () => void;
   openWorkDiary?: () => void;
@@ -59,6 +62,8 @@ export const moreEntries = ({
   openAdminManualTimeRequests?: () => void;
   openAdminConfirmationRequests?: () => void;
   openAdminOrganizations?: () => void;
+  openAdminProfessionals?: () => void;
+  openAdminUsers?: () => void;
   openSettings: () => void;
 }): MoreEntry[] => [
   { key: "files", label: "Files", Icon: DescriptionOutlinedIcon, onClick: openFiles },
@@ -101,6 +106,14 @@ export const moreEntries = ({
   ...(openAdminOrganizations ? [{
     key: "adminOrganizations", label: "Organizations", Icon: CorporateFareOutlinedIcon,
     onClick: openAdminOrganizations, section: "Admin",
+  }] : []),
+  ...(openAdminProfessionals ? [{
+    key: "adminProfessionals", label: "Professionals", Icon: PeopleAltOutlinedIcon,
+    onClick: openAdminProfessionals, section: "Admin",
+  }] : []),
+  ...(openAdminUsers ? [{
+    key: "adminUsers", label: "Users", Icon: ManageAccountsOutlinedIcon,
+    onClick: openAdminUsers, section: "Admin",
   }] : []),
   { key: "settings", label: "Settings", Icon: SettingsOutlinedIcon, onClick: openSettings },
 ];

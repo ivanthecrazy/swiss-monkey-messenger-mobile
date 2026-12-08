@@ -9,11 +9,13 @@ import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 export type MessengerTab =
   "home" | "chats" | "alerts" | "more" | "files" | "time" | "reports" | "payments" | "compliance" | "billing" | "team" | "contracts" | "timesheets"
   | "orgReports" | "opsAssistant" | "adminDashboard" | "adminTimeTracking" | "adminPaymentDashboard" | "adminAllPayments" | "adminPositions"
-  | "adminManualTimeRequests" | "adminConfirmationRequests" | "adminOrganizations";
+  | "adminManualTimeRequests" | "adminConfirmationRequests" | "adminOrganizations"
+  | "adminProfessionals" | "adminUsers";
 
 export const MORE_TABS: MessengerTab[] = ["more", "files", "time", "reports", "payments", "compliance", "billing", "team", "contracts", "timesheets",
   "orgReports", "opsAssistant", "adminDashboard", "adminTimeTracking", "adminPaymentDashboard", "adminAllPayments", "adminPositions",
-  "adminManualTimeRequests", "adminConfirmationRequests", "adminOrganizations"];
+  "adminManualTimeRequests", "adminConfirmationRequests", "adminOrganizations",
+  "adminProfessionals", "adminUsers"];
 
 type BarKey = "home" | "chats" | "alerts" | "more";
 

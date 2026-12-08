@@ -12,7 +12,7 @@ import {
   triggerUnreadChatsLoadedEvent, useAssistantTasks,
   GroupedChatsList, NotificationsList, SearchResultsPanel, FilesList, ContractorDashboardScreen,
   OwnProfileScreen, WorkDiaryScreen, fetchDiaryPositions, ProductivityReportsScreen, PaymentsScreen,
-  ComplianceCenterScreen,
+  ComplianceCenterScreen, type AdminAppPage,
 } from "@regimenthq/messenger-core";
 import { startMessenger, stopMessenger, ensureMessengerClient } from "../messenger/bootstrap.ts";
 import { getTokenStore, authGet } from "@regimenthq/shell-auth";
@@ -40,6 +40,9 @@ import AdminPositions from "../components/AdminPositions.tsx";
 import AdminManualTimeRequests from "../components/AdminManualTimeRequests.tsx";
 import AdminConfirmationRequests from "../components/AdminConfirmationRequests.tsx";
 import AdminOrganizations from "../components/AdminOrganizations.tsx";
+import AdminProfessionals from "../components/AdminProfessionals.tsx";
+import AdminUsers from "../components/AdminUsers.tsx";
+import AdminPageStack, { ADMIN_PAGE_TITLES, openAdminWebPath } from "../components/AdminPageStack.tsx";
 
 // Single-pane mobile messenger. A bottom nav switches between Chats (grouped list +
 // search), Alerts, More and — for pros — Home; More lists the rest (Files, and for
@@ -72,6 +75,8 @@ const MORE_TITLES: Partial<Record<MessengerTab, string>> = {
   adminManualTimeRequests: "Manual Time Requests",
   adminConfirmationRequests: "Confirmation Requests",
   adminOrganizations: "Organizations",
+  adminProfessionals: "Professionals",
+  adminUsers: "Users",
 };
 
 const Messenger = () => {
@@ -137,6 +142,18 @@ const Messenger = () => {
   const [showAdminManualTimeRequests, setShowAdminManualTimeRequests] = useState(false);
   const [showAdminConfirmationRequests, setShowAdminConfirmationRequests] = useState(false);
   const [showAdminOrganizations, setShowAdminOrganizations] = useState(false);
+  const [showAdminProfessionals, setShowAdminProfessionals] = useState(false);
+  const [showAdminUsers, setShowAdminUsers] = useState(false);
+  // /api/config, for which admin pages the app opens itself (AdminPageStack), and the stack of
+  // those open over everything (each back pops one).
+  const [appConfig, setAppConfig] = useState<Record<string, unknown> | null>(null);
+  const [adminStack, setAdminStack] = useState<AdminAppPage[]>([]);
+  const openAdminPage = (path: string) => {
+    openAdminWebPath(path, appConfig, (target) => setAdminStack((stack) => [...stack, target]));
+  };
+  const closeAdminPage = () => setAdminStack((stack) => stack.slice(0, -1));
+  // Switching screens from the bottom bar leaves the stack behind.
+  useEffect(() => { setAdminStack([]); }, [tab]);
   // Billing's timer links open the Timesheets on that week and professional.
   const [timesheetsLink, setTimesheetsLink] = useState<{ startDate: string; userId: number | string } | null>(null);
   const showContracts = orgContractsEnabled
@@ -164,7 +181,8 @@ const Messenger = () => {
       enable_admin_time_tracking?: boolean; enable_admin_payment_dashboard?: boolean;
       enable_admin_all_payments?: boolean; enable_admin_positions?: boolean;
       enable_admin_manual_time_requests?: boolean; enable_admin_confirmation_requests?: boolean;
-      enable_admin_organizations?: boolean;
+      enable_admin_organizations?: boolean; enable_admin_professionals?: boolean;
+      enable_admin_users?: boolean;
     }>("config")
       .then((cfg) => {
         setDashboardEnabled(cfg?.enable_app_dashboard === true);
@@ -187,6 +205,9 @@ const Messenger = () => {
         setShowAdminManualTimeRequests(cfg?.enable_admin_manual_time_requests === true);
         setShowAdminConfirmationRequests(cfg?.enable_admin_confirmation_requests === true);
         setShowAdminOrganizations(cfg?.enable_admin_organizations === true);
+        setShowAdminProfessionals(cfg?.enable_admin_professionals === true);
+        setShowAdminUsers(cfg?.enable_admin_users === true);
+        setAppConfig(cfg ?? null);
         if (cfg?.enable_work_diary !== true) return;
         fetchDiaryPositions()
           .then((positions) => setShowWorkDiary(positions.length > 0))
@@ -404,7 +425,17 @@ const Messenger = () => {
           pb: "var(--safe-area-inset-bottom, env(safe-area-inset-bottom))",
         }}
       >
-        {profileOpen && showProfile ? (
+        {adminStack.length > 0 ? (
+          <>
+            {backHeader(closeAdminPage, ADMIN_PAGE_TITLES[adminStack[adminStack.length - 1].page])}
+            <AdminPageStack
+              key={adminStack.length}
+              target={adminStack[adminStack.length - 1]}
+              onBack={closeAdminPage}
+              onOpenWebPath={openAdminPage}
+            />
+          </>
+        ) : profileOpen && showProfile ? (
           <>
             {backHeader(() => setProfileOpen(false), "My Profile")}
             <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
@@ -594,6 +625,8 @@ const Messenger = () => {
                     openAdminConfirmationRequests: showAdminConfirmationRequests
                       ? () => setTab("adminConfirmationRequests") : undefined,
                     openAdminOrganizations: showAdminOrganizations ? () => setTab("adminOrganizations") : undefined,
+                    openAdminProfessionals: showAdminProfessionals ? () => setTab("adminProfessionals") : undefined,
+                    openAdminUsers: showAdminUsers ? () => setTab("adminUsers") : undefined,
                     openSettings: () => navigate("/settings"),
                   })}
                 />
@@ -650,22 +683,30 @@ const Messenger = () => {
 
               {tab === "adminDashboard" && showAdminDashboard && <AdminDashboard />}
 
-              {tab === "adminTimeTracking" && showAdminTimeTracking && <AdminTimeTracking />}
+              {tab === "adminTimeTracking" && showAdminTimeTracking && <AdminTimeTracking onOpenWebPath={openAdminPage} />}
 
-              {tab === "adminPaymentDashboard" && showAdminPaymentDashboard && <AdminPaymentDashboard />}
+              {tab === "adminPaymentDashboard" && showAdminPaymentDashboard && <AdminPaymentDashboard onOpenWebPath={openAdminPage} />}
 
-              {tab === "adminAllPayments" && showAdminAllPayments && <AdminAllPayments />}
+              {tab === "adminAllPayments" && showAdminAllPayments && <AdminAllPayments onOpenWebPath={openAdminPage} />}
 
               {tab === "adminPositions" && showAdminPositions && (
-                <AdminPositions onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} />
+                <AdminPositions onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} onOpenWebPath={openAdminPage} />
               )}
 
-              {tab === "adminManualTimeRequests" && showAdminManualTimeRequests && <AdminManualTimeRequests />}
+              {tab === "adminManualTimeRequests" && showAdminManualTimeRequests && <AdminManualTimeRequests onOpenWebPath={openAdminPage} />}
 
-              {tab === "adminConfirmationRequests" && showAdminConfirmationRequests && <AdminConfirmationRequests />}
+              {tab === "adminConfirmationRequests" && showAdminConfirmationRequests && <AdminConfirmationRequests onOpenWebPath={openAdminPage} />}
 
               {tab === "adminOrganizations" && showAdminOrganizations && (
-                <AdminOrganizations onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} />
+                <AdminOrganizations onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} onOpenWebPath={openAdminPage} />
+              )}
+
+              {tab === "adminProfessionals" && showAdminProfessionals && (
+                <AdminProfessionals onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} onOpenWebPath={openAdminPage} />
+              )}
+
+              {tab === "adminUsers" && showAdminUsers && (
+                <AdminUsers onOpenChat={(chatId) => { setTab("chats"); openChat(chatId); }} onOpenWebPath={openAdminPage} />
               )}
 
               {tab === "billing" && showBilling && (

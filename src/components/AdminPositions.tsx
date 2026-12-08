@@ -1,7 +1,6 @@
 import { Box } from "@mui/material";
 import { Browser } from "@capacitor/browser";
 import { AdminPositionsContent } from "@regimenthq/messenger-core";
-import { openWebPage } from "../services/webPages.ts";
 
 // Admin → Positions (ENABLE_APP_ADMIN_POSITIONS, admins only), under More's Admin heading: every
 // engagement, with status, edit, end of engagement and rate change (sent to the owner for
@@ -9,11 +8,13 @@ import { openWebPage } from "../services/webPages.ts";
 // messenger-core's, shared with the web and the desktop; the back bar names the page. Message
 // opens the support chat in Chats (`onOpenChat`); the admin pages, Letters of Engagement, the CSV
 // and a note's attachments open in the browser.
-const AdminPositions = ({ onOpenChat }: { onOpenChat: (chatId: number) => void }) => (
+const AdminPositions = ({ onOpenChat, onOpenWebPath }: {
+  onOpenChat: (chatId: number) => void; onOpenWebPath: (path: string) => void;
+}) => (
   <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", p: 2 }}>
     <AdminPositionsContent
       showTitle={false}
-      onOpenWebPath={(path: string) => { openWebPage(path); }}
+      onOpenWebPath={onOpenWebPath}
       onOpenUrl={(url: string) => { Browser.open({ url }).catch(() => {}); }}
       onOpenChat={onOpenChat}
     />
