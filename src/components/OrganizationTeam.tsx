@@ -4,7 +4,7 @@ import { OrganizationTeamScreen } from "@regimenthq/messenger-core";
 import { useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
-// The current organization's Team Members (ENABLE_APP_ORG_TEAM), under More: the
+// The current organization's Team Members (ENABLE_APP_ORG_TEAM), a card on the Work tab: the
 // members, inviting someone, editing them, their access level, a professional's
 // schedule and report metrics, and removing them. The screen is messenger-core's, shared
 // with the desktop and the web's team page. The organization is the back bar's pill.
@@ -24,7 +24,7 @@ const OrganizationTeam = () => {
       </Box>
     );
   } else if (loaded) {
-    // Switched to an organization whose team they can't manage (the More entry goes
+    // Switched to an organization whose team they can't manage (its card goes
     // away with it, but they may still be on the screen).
     body = (
       <Typography sx={{ p: 4, textAlign: "center", color: "#45454B" }}>

@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import { Browser } from "@capacitor/browser";
 import { AdminProfessionalsContent } from "@regimenthq/messenger-core";
 
-// Admin → Professionals (ENABLE_APP_ADMIN_PROFESSIONALS, admins only), under More's Admin heading:
+// Admin → Professionals (ENABLE_APP_ADMIN_PROFESSIONALS, admins only), a card on the Admin tab:
 // every professional, with their testimonials, Swiss Monkey Recommended, notes and payouts —
 // messenger-core's, shared with the web and the desktop; the back bar names the screen. Messaging a
 // professional opens the support chat in Chats (`onOpenChat`); their profile, profile editor and

@@ -4,7 +4,7 @@ import { OrganizationTimesheetsScreen } from "@regimenthq/messenger-core";
 import { useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
-// The current organization's Timesheets (ENABLE_APP_ORG_TIMESHEETS), under More: the week's
+// The current organization's Timesheets (ENABLE_APP_ORG_TIMESHEETS), a card on the Work tab: the week's
 // hours per professional, their sessions, Give Bonus and (for those who may review them) the
 // manual time requests. The screen is messenger-core's, shared with the desktop and the web's
 // timesheets page. `link` is a Billing timer link's week and professional; attachments open

@@ -3,10 +3,9 @@ import { Box, Button, Typography } from "@mui/material";
 import { OrganizationHomeScreen } from "@regimenthq/messenger-core";
 import { useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
-import OrganizationPill from "./OrganizationPill.tsx";
 
-// An office user's Home (ENABLE_APP_DASHBOARD): the current organization's dashboard, with
-// the organization picker above it for someone in more than one.
+// An office user's Home (ENABLE_APP_DASHBOARD): the current organization's dashboard. The
+// organization is switched from the top bar.
 const OrganizationHome = ({
   onOpenUrl, onOpenWebPath, onOpenReports,
 }: {
@@ -14,22 +13,18 @@ const OrganizationHome = ({
   onOpenWebPath: (path: string) => void;
   onOpenReports?: () => void;
 }) => {
-  const { loaded, current, organizations, hasMore, allOrganizations } = useCurrentOrganization();
+  const { loaded, current, allOrganizations } = useCurrentOrganization();
   const [pickerOpen, setPickerOpen] = useState(false);
-  const canSwitch = allOrganizations || hasMore || organizations.length > 1;
 
   let body = null;
   if (current) {
     body = (
-      <>
-        {canSwitch && <Box sx={{ display: "flex", px: 2, pt: 2 }}><OrganizationPill /></Box>}
-        <OrganizationHomeScreen
-          organization={current}
-          onOpenUrl={onOpenUrl}
-          onOpenWebPath={onOpenWebPath}
-          onOpenReports={onOpenReports}
-        />
-      </>
+      <OrganizationHomeScreen
+        organization={current}
+        onOpenUrl={onOpenUrl}
+        onOpenWebPath={onOpenWebPath}
+        onOpenReports={onOpenReports}
+      />
     );
   } else if (loaded && allOrganizations) {
     // An admin who hasn't picked an organization yet.

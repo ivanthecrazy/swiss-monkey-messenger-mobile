@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import { AdminDashboardContent } from "@regimenthq/messenger-core";
 
-// Admin → Dashboard (ENABLE_APP_ADMIN_DASHBOARD, admins only), under More's Admin heading: the
+// Admin → Dashboard (ENABLE_APP_ADMIN_DASHBOARD, admins only), a card on the Admin tab: the
 // platform's current status, billing, signups, talent and statistics. The dashboard is
 // messenger-core's, shared with the web and the desktop. No XLS downloads here: a web view
 // can't save a file.

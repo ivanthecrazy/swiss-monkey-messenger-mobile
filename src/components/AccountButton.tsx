@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import {
-  Avatar, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText,
-  DialogTitle, IconButton, Menu, MenuItem, Typography,
+  Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogContentText,
+  DialogTitle, Menu, MenuItem,
 } from "@mui/material";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { getTokenStore, logout } from "@regimenthq/shell-auth";
+import statusDotIcon from "../assets/topbar/status-dot.svg";
 import { unregisterPush } from "../services/push.ts";
+import { TOP_BAR } from "./topBarColors.ts";
 
 // The stored user carries more than shell-auth's User type declares (e.g. photo_url
 // from the login serializer), so read those extra fields loosely.
-type CurrentUser = { name?: string; email?: string; photo_url?: string };
+type CurrentUser = { name?: string; photo_url?: string };
 
 const initials = (name?: string) =>
   (name || "?")
@@ -21,8 +22,11 @@ const initials = (name?: string) =>
     .join("")
     .toUpperCase();
 
-// onOpenProfile: the pro's own profile, when the platform has it on (see Messenger).
-const UserBlock = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
+// The signed-in user's avatar in the root top bar (Figma "Profile button"), opening the
+// account menu: My Profile (onOpenProfile, the pro's own profile when the platform has it
+// on — see Messenger), Settings and Sign out. The status dot is green: someone looking at
+// this bar is in the app.
+const AccountButton = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
   const navigate = useNavigate();
   // Read once on mount; returning from Settings remounts this, so an avatar
   // changed there shows up without extra plumbing.
@@ -40,21 +44,41 @@ const UserBlock = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
   };
 
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, p: 2, borderBottom: "1px solid #EBEBF1" }}>
-      <Avatar src={user?.photo_url || undefined} sx={{ bgcolor: "rgba(58,0,153,1)", width: 40, height: 40 }}>
-        {initials(user?.name)}
-      </Avatar>
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography sx={{ fontWeight: 700, fontSize: 15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {user?.name || "Signed in"}
-        </Typography>
-        <Typography sx={{ fontSize: 12, color: "#88888C", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {user?.email}
-        </Typography>
-      </Box>
-      <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)} aria-label="account menu">
-        <MoreVertIcon />
-      </IconButton>
+    <>
+      <ButtonBase
+        onClick={(e) => setAnchor(e.currentTarget)}
+        aria-label="Account menu"
+        // The avatar's own size, as in the design; the touch target reaches 40px around it.
+        sx={{
+          position: "relative", width: 24, height: 24, borderRadius: "999px",
+          "&::after": { content: '""', position: "absolute", inset: -8 },
+        }}
+      >
+        <Box
+          sx={{
+            position: "relative", p: "0.674px", borderRadius: "999px", border: "0.5px solid #E8E8EF", display: "flex",
+          }}
+        >
+          <Box
+            sx={{
+              width: 22.652, height: 22.652, borderRadius: "999px", overflow: "hidden",
+              backgroundColor: TOP_BAR.profileAvatar, color: TOP_BAR.background,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 10, fontWeight: 500, lineHeight: 1.3, letterSpacing: "-0.1px",
+            }}
+          >
+            {user?.photo_url
+              ? <Box component="img" src={user.photo_url} alt="" sx={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              : initials(user?.name)}
+          </Box>
+          <Box
+            component="img"
+            src={statusDotIcon}
+            alt=""
+            sx={{ position: "absolute", left: 18.7 - 0.48, top: 16.3 - 0.48 }}
+          />
+        </Box>
+      </ButtonBase>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
         {onOpenProfile && (
           <MenuItem onClick={() => { setAnchor(null); onOpenProfile(); }}>My Profile</MenuItem>
@@ -73,8 +97,8 @@ const UserBlock = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
           <Button color="error" variant="contained" onClick={signOut}>Sign out</Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 };
 
-export default UserBlock;
+export default AccountButton;

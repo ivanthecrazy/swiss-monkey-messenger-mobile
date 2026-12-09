@@ -4,7 +4,7 @@ import { OrganizationContractsScreen } from "@regimenthq/messenger-core";
 import { useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
-// The current organization's Contracts (ENABLE_APP_ORG_CONTRACTS), under More: its
+// The current organization's Contracts (ENABLE_APP_ORG_CONTRACTS), a card on the Work tab: its
 // professionals' engagements and, per contract, the rate (or Change rate), weekly limit,
 // tech toolkit, BAA/NDA, a bonus, closing it and rehiring. The screen is messenger-core's,
 // shared with the desktop and the web's contracts page; an office's playbook and a job open
@@ -25,7 +25,7 @@ const OrganizationContracts = ({ onOpenWebPath }: { onOpenWebPath: (path: string
       </Box>
     );
   } else if (loaded) {
-    // Switched to an organization whose contracts they can't manage (the More entry goes
+    // Switched to an organization whose contracts they can't manage (its card goes
     // away with it, but they may still be on the screen).
     body = (
       <Typography sx={{ p: 4, textAlign: "center", color: "#45454B" }}>

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import {
-  Avatar, Box, Button, Divider, IconButton, Stack, Typography,
+  Avatar, Box, Button, Divider, Stack, Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Browser } from "@capacitor/browser";
 import { authGet, getTokenStore } from "@regimenthq/shell-auth";
 import AvatarEditDialog from "../components/AvatarEditDialog.tsx";
+import TopBar from "../components/TopBar.tsx";
 import { openWebPage } from "../services/webPages.ts";
 
 type CurrentUser = { id?: number; name?: string; email?: string; photo_url?: string };
@@ -52,21 +52,11 @@ const Settings = () => {
         overflow: "hidden",
         boxSizing: "border-box",
         bgcolor: "#FFFFFF",
-        pt: "var(--safe-area-inset-top, env(safe-area-inset-top))",
+        // The top bar takes the top inset itself, so its colour runs under the status bar.
         pb: "var(--safe-area-inset-bottom, env(safe-area-inset-bottom))",
       }}
     >
-      <Box
-        sx={{
-          display: "flex", alignItems: "center", gap: 0.5, px: 1, py: 0.5,
-          borderBottom: "1px solid #EBEBF1", flexShrink: 0,
-        }}
-      >
-        <IconButton onClick={() => navigate("/")} aria-label="Back" edge="start">
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography sx={{ fontWeight: 700, fontSize: 16 }}>Settings</Typography>
-      </Box>
+      <TopBar variant="pushed" onBack={() => navigate("/")} title="Settings" />
 
       <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
         <Stack spacing={2} alignItems="center" sx={{ py: 2 }}>

@@ -4,7 +4,7 @@ import { OrganizationBillingScreen } from "@regimenthq/messenger-core";
 import { useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
-// The current organization's Billing & Payments (ENABLE_APP_ORG_BILLING), under More.
+// The current organization's Billing & Payments (ENABLE_APP_ORG_BILLING), its own bottom-bar tab.
 // The screen is messenger-core's, shared with the desktop and the web's billing page.
 // The Stripe Billing Portal opens in the in-app browser; its last page says to come
 // back, and the screen reloads when it closes (refreshSignal) or the app regains focus.
@@ -41,7 +41,7 @@ const OrganizationBilling = ({
       </Box>
     );
   } else if (loaded) {
-    // Switched to an organization whose billing they can't see (the More entry goes
+    // Switched to an organization whose billing they can't see (its tab goes
     // away with it, but they may still be on the screen).
     body = (
       <Typography sx={{ p: 4, textAlign: "center", color: "#45454B" }}>

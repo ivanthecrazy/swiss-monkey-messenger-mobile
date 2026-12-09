@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import {
-  Box, Button, CircularProgress, IconButton, InputBase, Typography,
+  Box, CircularProgress, IconButton, InputBase, Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import SearchIcon from "@mui/icons-material/Search";
 import CloseRoundedIcon from "@mui/icons-material/Close";
 import GroupAddIcon from "@mui/icons-material/GroupAdd";
+import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 import {
   AssistantTasksPanel, ChatProvider, ChatsList, Conversation, TeamDialog, fetchChats,
   triggerUnreadChatsLoadedEvent, useAssistantTasks,
@@ -17,10 +17,12 @@ import {
 import { startMessenger, stopMessenger, ensureMessengerClient } from "../messenger/bootstrap.ts";
 import { getTokenStore, authGet } from "@regimenthq/shell-auth";
 import { Browser } from "@capacitor/browser";
-import UserBlock from "../components/UserBlock.tsx";
+import TopBar, { AlertsButton, TopBarAction } from "../components/TopBar.tsx";
+import AccountButton from "../components/AccountButton.tsx";
 import PullToRefresh from "../components/PullToRefresh.tsx";
-import BottomNav, { MessengerTab } from "../components/BottomNav.tsx";
-import MoreMenu, { moreEntries } from "../components/MoreMenu.tsx";
+import BottomNav, { BarTab, MessengerTab, barTabFor } from "../components/BottomNav.tsx";
+import CardHub from "../components/CardHub.tsx";
+import { adminCards, workCards } from "../components/hubCards.ts";
 import { registerPush } from "../services/push.ts";
 import { openWebPage } from "../services/webPages.ts";
 import { useCurrentOrganization } from "../services/currentOrganization.ts";
@@ -30,7 +32,6 @@ import OrganizationTeam from "../components/OrganizationTeam.tsx";
 import OrganizationContracts from "../components/OrganizationContracts.tsx";
 import OrganizationTimesheets from "../components/OrganizationTimesheets.tsx";
 import OrganizationReports from "../components/OrganizationReports.tsx";
-import OrganizationPill from "../components/OrganizationPill.tsx";
 import OpsAssistant from "../components/OpsAssistant.tsx";
 import AdminDashboard from "../components/AdminDashboard.tsx";
 import AdminTimeTracking from "../components/AdminTimeTracking.tsx";
@@ -44,24 +45,37 @@ import AdminProfessionals from "../components/AdminProfessionals.tsx";
 import AdminUsers from "../components/AdminUsers.tsx";
 import AdminPageStack, { ADMIN_PAGE_TITLES, openAdminWebPath } from "../components/AdminPageStack.tsx";
 
-// Single-pane mobile messenger. A bottom nav switches between Chats (grouped list +
-// search), Alerts, More and — for pros — Home; More lists the rest (Files, and for
-// pros Work Diary, Productivity Reports and My Profile, then Settings), each opening
-// with a back arrow to the list. Tapping a chat pushes the conversation over
-// everything, and the back arrow returns. The grouped list, alerts, search,
-// and files are shared components from messenger-core — the same code the desktop
-// shell runs — so the two stay in sync.
-// The screens under More get a back arrow (to the More list) and this title in
-// place of the user block.
-// Productivity Reports, Payments and the Compliance Center title themselves, so their
-// bars carry the arrow alone.
-const MORE_TITLES: Partial<Record<MessengerTab, string>> = {
+// Single-pane mobile messenger. A bottom nav switches between Home, Chats (grouped list +
+// search), Work (a card per tool: an office user's Timesheets, Contracts, Team, Reports, a
+// pro's Work Diary, Reports, Compliance Center; Files for everyone), Billing (an office
+// user's) or Payments (a pro's), and Admin (a Swiss Monkey admin's pages, as cards too).
+// Work's and Admin's pages open with a back arrow to their cards; Alerts open from the top
+// bar's bell; My Profile, Settings and Sign out are in the top bar's avatar menu. Tapping a
+// chat pushes the conversation over everything, and the back arrow returns. The grouped
+// list, alerts, search, and files are shared components from messenger-core — the same
+// code the desktop shell runs — so the two stay in sync.
+// The bottom-nav screens get the root top bar (ROOT_TITLES); the pages under Work and Admin
+// a pushed one with a back arrow and this title (PUSHED_TITLES).
+// Productivity Reports and the Compliance Center title themselves, so their bars carry the
+// arrow alone.
+const ROOT_TITLES: Partial<Record<MessengerTab, string>> = {
+  home: "Home",
+  chats: "Chats",
+  work: "Work",
+  billing: "Billing",
+  payments: "Payments",
+  admin: "Admin",
+};
+
+// The organization pages: their pushed bar carries the organization switcher too (Billing's
+// root bar always does).
+const ORG_TABS: MessengerTab[] = ["team", "contracts", "timesheets", "orgReports"];
+
+const PUSHED_TITLES: Partial<Record<MessengerTab, string>> = {
   files: "Files",
   time: "Work Diary",
   reports: "",
-  payments: "",
   compliance: "",
-  billing: "",
   team: "",
   contracts: "",
   timesheets: "",
@@ -80,7 +94,6 @@ const MORE_TITLES: Partial<Record<MessengerTab, string>> = {
 };
 
 const Messenger = () => {
-  const navigate = useNavigate();
   // Configure the API client now, during render — the self-loading messenger-core
   // components fetch in their mount effects, which fire before this component's
   // mount effect. Doing it only in startMessenger (an effect) would send that first
@@ -92,6 +105,15 @@ const Messenger = () => {
   const isAdmin = Boolean((currentUser as { admin?: boolean } | null)?.admin);
 
   const [tab, setTab] = useState<MessengerTab>("chats");
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+  // Alerts open from the root bar's bell, over the screen it was tapped on; back returns
+  // there.
+  const [alertsFrom, setAlertsFrom] = useState<MessengerTab>("chats");
+  const openAlerts = () => {
+    if (tabRef.current !== "alerts") setAlertsFrom(tabRef.current);
+    setTab("alerts");
+  };
   // The Home tab, while the platform has ENABLE_APP_DASHBOARD on (a platform without the
   // key reads as off): a pro's dashboard, or an office user's current organization's.
   const [dashboardEnabled, setDashboardEnabled] = useState(false);
@@ -107,17 +129,17 @@ const Messenger = () => {
   // Pros with a position get the Work Diary tab, once the platform has it switched
   // on (ENABLE_WORK_DIARY); everyone else never sees it.
   const [showWorkDiary, setShowWorkDiary] = useState(false);
-  // A pro's productivity reports (ENABLE_APP_PRODUCTIVITY_REPORTS), under More.
+  // A pro's productivity reports (ENABLE_APP_PRODUCTIVITY_REPORTS), under Work.
   const [showReports, setShowReports] = useState(false);
-  // A pro's Payments page (ENABLE_APP_PAYMENTS), under More.
+  // A pro's Payments page (ENABLE_APP_PAYMENTS), its own bar button.
   const [showPayments, setShowPayments] = useState(false);
-  // A pro's Compliance Center (ENABLE_APP_COMPLIANCE_CENTER), under More. Also opened
+  // A pro's Compliance Center (ENABLE_APP_COMPLIANCE_CENTER), under Work. Also opened
   // by Home's and the profile's compliance links; Back then returns there.
   const [showCompliance, setShowCompliance] = useState(false);
   const [complianceFrom, setComplianceFrom] = useState<{ tab: MessengerTab; profile: boolean } | null>(null);
-  // An office user's organization Billing & Payments (ENABLE_APP_ORG_BILLING), under
-  // More: for the current organization (picked in that screen's bar) when it grants
-  // them view_billing, and for an admin always (the screen asks them to pick one).
+  // An office user's organization Billing & Payments (ENABLE_APP_ORG_BILLING), its own bar
+  // button: for the current organization (picked in the top bar) when it grants them
+  // view_billing, and for an admin always (the screen asks them to pick one).
   const [orgBillingEnabled, setOrgBillingEnabled] = useState(false);
   const { current: currentOrganization, allOrganizations } = useCurrentOrganization();
   const showHome = dashboardEnabled && (isContractorUser || Boolean(currentOrganization || allOrganizations));
@@ -132,7 +154,7 @@ const Messenger = () => {
   // Its Productivity Reports (ENABLE_APP_ORG_REPORTS), for those with access to reports.
   const [orgReportsEnabled, setOrgReportsEnabled] = useState(false);
   const showOrgReports = orgReportsEnabled && Boolean(currentOrganization?.permissions.access_reports || allOrganizations);
-  // Admin pages under More's Admin heading; the server turns each on for admins only.
+  // Admin pages, the Admin tab's cards; the server turns each on for admins only.
   const [showOpsAssistant, setShowOpsAssistant] = useState(false);
   const [showAdminDashboard, setShowAdminDashboard] = useState(false);
   const [showAdminTimeTracking, setShowAdminTimeTracking] = useState(false);
@@ -166,7 +188,7 @@ const Messenger = () => {
     return () => { handle.then((h) => h.remove()).catch(() => {}); };
   }, []);
   // Set while Reports was opened from a Home link (an office's report, or its View
-  // All): which report to show, and Back returns to Home instead of More.
+  // All): which report to show, and Back returns to Home instead of Work.
   const [reportsFromHome, setReportsFromHome] = useState<{
     report: { organizationSlug: string; id: number } | null;
   } | null>(null);
@@ -230,6 +252,13 @@ const Messenger = () => {
     const onChange = (e: Event) => setAlertsUnread((e as CustomEvent).detail?.count || 0);
     window.addEventListener("notificationsChanged", onChange);
     return () => window.removeEventListener("notificationsChanged", onChange);
+  }, []);
+  // The Chats badge: the unread-chats count, from every chat-list fetch and the cable.
+  const [chatsUnread, setChatsUnread] = useState(0);
+  useEffect(() => {
+    const onUnread = (e: Event) => setChatsUnread((e as CustomEvent).detail?.count || 0);
+    window.addEventListener("unreadChatsLoaded", onUnread);
+    return () => window.removeEventListener("unreadChatsLoaded", onUnread);
   }, []);
   // Bumped to force the grouped list to refetch (pull-to-refresh).
   const [groupRefresh, setGroupRefresh] = useState(0);
@@ -330,7 +359,7 @@ const Messenger = () => {
       setTasksOpen(false);
       setOpeningChat(false);
       setSelectedChatId(null);
-      setTab("alerts");
+      openAlerts();
     });
     loadWorkingSet();
     return () => stopMessenger();
@@ -399,17 +428,56 @@ const Messenger = () => {
     setTab("compliance");
   };
 
-  const backHeader = (onBack: () => void, title?: string, right?: ReactNode) => (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, px: 1, py: 0.5, borderBottom: "1px solid #EBEBF1", flexShrink: 0 }}>
-      <IconButton onClick={onBack} aria-label="Back" edge="start"><ArrowBackIcon /></IconButton>
-      {/* flex:1 so it also acts as a spacer, keeping `right` aligned to the end when
-          there's no title. */}
-      <Typography sx={{ flex: 1, fontWeight: 700, fontSize: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {title}
-      </Typography>
-      {right}
-    </Box>
+  const backHeader = (onBack: () => void, title?: string, options: { org?: boolean; action?: TopBarAction } = {}) => (
+    <TopBar variant="pushed" onBack={onBack} title={title} org={options.org} action={options.action} />
   );
+
+  // A Swiss Monkey admin starts a team from the Chats bar, as on the desktop.
+  const newTeamAction: TopBarAction | undefined = tab === "chats" && isAdmin ? {
+    label: "New team",
+    icon: <GroupAddIcon sx={{ fontSize: 20 }} />,
+    onClick: () => { setTeamToEdit(null); setTeamDialogOpen(true); },
+  } : undefined;
+
+  const work = workCards({
+    openTimesheets: showTimesheets ? () => { setTimesheetsLink(null); setTab("timesheets"); } : undefined,
+    openContracts: showContracts ? () => setTab("contracts") : undefined,
+    openTeam: showTeam ? () => setTab("team") : undefined,
+    openOrgReports: showOrgReports ? () => setTab("orgReports") : undefined,
+    openWorkDiary: showWorkDiary ? () => setTab("time") : undefined,
+    openReports: showReports ? () => { setReportsFromHome(null); setTab("reports"); } : undefined,
+    openCompliance: showCompliance ? () => openCompliance(null) : undefined,
+    openFiles: () => setTab("files"),
+  });
+  const admin = adminCards({
+    openAdminDashboard: showAdminDashboard ? () => setTab("adminDashboard") : undefined,
+    openOpsAssistant: showOpsAssistant ? () => setTab("opsAssistant") : undefined,
+    openAdminTimeTracking: showAdminTimeTracking ? () => setTab("adminTimeTracking") : undefined,
+    openAdminPaymentDashboard: showAdminPaymentDashboard ? () => setTab("adminPaymentDashboard") : undefined,
+    openAdminAllPayments: showAdminAllPayments ? () => setTab("adminAllPayments") : undefined,
+    openAdminPositions: showAdminPositions ? () => setTab("adminPositions") : undefined,
+    openAdminManualTimeRequests: showAdminManualTimeRequests ? () => setTab("adminManualTimeRequests") : undefined,
+    openAdminConfirmationRequests: showAdminConfirmationRequests ? () => setTab("adminConfirmationRequests") : undefined,
+    openAdminOrganizations: showAdminOrganizations ? () => setTab("adminOrganizations") : undefined,
+    openAdminProfessionals: showAdminProfessionals ? () => setTab("adminProfessionals") : undefined,
+    openAdminUsers: showAdminUsers ? () => setTab("adminUsers") : undefined,
+  });
+  // The bottom bar's buttons for this user.
+  const barTabs: BarTab[] = [
+    ...(showHome ? ["home" as const] : []),
+    "chats",
+    "work",
+    ...(showBilling ? ["billing" as const] : []),
+    ...(showPayments ? ["payments" as const] : []),
+    ...(admin.length > 0 ? ["admin" as const] : []),
+  ];
+  // Work's summary is the current organization's for an office user (none picked yet: no
+  // numbers), a pro's own otherwise.
+  const workSummaryPath = isContractorUser
+    ? "work_summary"
+    : currentOrganization ? `organizations/${currentOrganization.slug}/work_summary` : null;
+  // The bottom bar (and its inset) is only there at the list level.
+  const atListLevel = !(adminStack.length > 0 || (profileOpen && showProfile) || showTasksPanel || selectedChat || openingChat);
 
   return (
     <ChatProvider currentUser={currentUser}>
@@ -421,8 +489,9 @@ const Messenger = () => {
           overflow: "hidden",
           boxSizing: "border-box",
           bgcolor: "#FFFFFF",
-          pt: "var(--safe-area-inset-top, env(safe-area-inset-top))",
-          pb: "var(--safe-area-inset-bottom, env(safe-area-inset-bottom))",
+          // The top bar takes the top inset itself, so its colour runs under the status bar,
+          // and the bottom bar the bottom one.
+          pb: atListLevel ? 0 : "var(--safe-area-inset-bottom, env(safe-area-inset-bottom))",
         }}
       >
         {adminStack.length > 0 ? (
@@ -463,11 +532,13 @@ const Messenger = () => {
             {backHeader(
               () => setSelectedChatId(null),
               titleFor(selectedChat),
-              isAdmin && selectedChat.kind === "team" ? (
-                <Button size="small" onClick={() => { setTeamToEdit(selectedChat); setTeamDialogOpen(true); }}>
-                  Manage
-                </Button>
-              ) : undefined,
+              {
+                action: isAdmin && selectedChat.kind === "team" ? {
+                  label: "Manage team",
+                  icon: <ManageAccountsOutlinedIcon sx={{ fontSize: 20 }} />,
+                  onClick: () => { setTeamToEdit(selectedChat); setTeamDialogOpen(true); },
+                } : undefined,
+              },
             )}
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
               {/* Title lives in the back bar above; hide the Conversation's own. */}
@@ -484,7 +555,10 @@ const Messenger = () => {
           </>
         ) : (
           <>
-            {MORE_TITLES[tab] !== undefined ? (
+            {tab === "alerts" ? (
+              // The list titles itself (with Mark all as read).
+              backHeader(() => setTab(alertsFrom))
+            ) : PUSHED_TITLES[tab] !== undefined ? (
               backHeader(() => {
                 if (tab === "reports" && reportsFromHome) {
                   setReportsFromHome(null);
@@ -494,18 +568,25 @@ const Messenger = () => {
                   setTab(complianceFrom.tab);
                   setProfileOpen(complianceFrom.profile);
                 } else {
-                  setTab("more");
+                  setTab(barTabFor(tab) ?? "chats");
                 }
-              }, MORE_TITLES[tab], tab === "billing" || tab === "team" || tab === "contracts" || tab === "timesheets"
-                || tab === "orgReports"
-                ? <OrganizationPill /> : undefined)
+              }, PUSHED_TITLES[tab], { org: ORG_TABS.includes(tab) })
             ) : (
-              <UserBlock onOpenProfile={showProfile ? () => setProfileOpen(true) : undefined} />
+              <TopBar
+                variant="root"
+                title={ROOT_TITLES[tab]}
+                action={newTeamAction}
+                headerActions={(
+                  <>
+                    <AlertsButton unread={alertsUnread} onClick={openAlerts} />
+                    <AccountButton onOpenProfile={showProfile ? () => setProfileOpen(true) : undefined} />
+                  </>
+                )}
+              />
             )}
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
               {tab === "chats" && (
                 <>
-                  {/* Search + (admin) new team */}
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, pt: 1, pb: 0.5 }}>
                     <Box sx={{ flex: 1, height: 40, display: "flex", alignItems: "center", gap: "8px", backgroundColor: "#FDFDFE", border: "1px solid #EBEBF1", borderRadius: "8px", px: "12px" }}>
                       <SearchIcon sx={{ fontSize: 18, color: "#88888C" }} />
@@ -521,15 +602,6 @@ const Messenger = () => {
                         </IconButton>
                       )}
                     </Box>
-                    {isAdmin && (
-                      <IconButton
-                        onClick={() => { setTeamToEdit(null); setTeamDialogOpen(true); }}
-                        aria-label="New team"
-                        sx={{ width: 40, height: 40, flexShrink: 0, border: "1px solid #EBEBF1", borderRadius: "8px", color: "#45454B" }}
-                      >
-                        <GroupAddIcon fontSize="small" />
-                      </IconButton>
-                    )}
                   </Box>
 
                   {searchQuery.trim() ? (
@@ -600,37 +672,9 @@ const Messenger = () => {
                 </Box>
               )}
 
-              {tab === "more" && (
-                <MoreMenu
-                  entries={moreEntries({
-                    openFiles: () => setTab("files"),
-                    openWorkDiary: showWorkDiary ? () => setTab("time") : undefined,
-                    openReports: showReports ? () => { setReportsFromHome(null); setTab("reports"); } : undefined,
-                    openPayments: showPayments ? () => setTab("payments") : undefined,
-                    openCompliance: showCompliance ? () => openCompliance(null) : undefined,
-                    openContracts: showContracts ? () => setTab("contracts") : undefined,
-                    openTimesheets: showTimesheets ? () => { setTimesheetsLink(null); setTab("timesheets"); } : undefined,
-                    openOrgReports: showOrgReports ? () => setTab("orgReports") : undefined,
-                    openTeam: showTeam ? () => setTab("team") : undefined,
-                    openBilling: showBilling ? () => setTab("billing") : undefined,
-                    openProfile: showProfile ? () => setProfileOpen(true) : undefined,
-                    openAdminDashboard: showAdminDashboard ? () => setTab("adminDashboard") : undefined,
-                    openOpsAssistant: showOpsAssistant ? () => setTab("opsAssistant") : undefined,
-                    openAdminTimeTracking: showAdminTimeTracking ? () => setTab("adminTimeTracking") : undefined,
-                    openAdminPaymentDashboard: showAdminPaymentDashboard ? () => setTab("adminPaymentDashboard") : undefined,
-                    openAdminAllPayments: showAdminAllPayments ? () => setTab("adminAllPayments") : undefined,
-                    openAdminPositions: showAdminPositions ? () => setTab("adminPositions") : undefined,
-                    openAdminManualTimeRequests: showAdminManualTimeRequests
-                      ? () => setTab("adminManualTimeRequests") : undefined,
-                    openAdminConfirmationRequests: showAdminConfirmationRequests
-                      ? () => setTab("adminConfirmationRequests") : undefined,
-                    openAdminOrganizations: showAdminOrganizations ? () => setTab("adminOrganizations") : undefined,
-                    openAdminProfessionals: showAdminProfessionals ? () => setTab("adminProfessionals") : undefined,
-                    openAdminUsers: showAdminUsers ? () => setTab("adminUsers") : undefined,
-                    openSettings: () => navigate("/settings"),
-                  })}
-                />
-              )}
+              {tab === "work" && <CardHub cards={work} summaryPath={workSummaryPath} />}
+
+              {tab === "admin" && <CardHub cards={admin} summaryPath="admin/work_summary" />}
 
               {tab === "reports" && showReports && (
                 <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
@@ -732,12 +776,7 @@ const Messenger = () => {
                 </Box>
               )}
             </Box>
-            <BottomNav
-              tab={tab}
-              onChange={setTab}
-              alertsUnread={alertsUnread}
-              showHome={showHome}
-            />
+            <BottomNav tab={tab} tabs={barTabs} onChange={setTab} chatsUnread={chatsUnread} />
           </>
         )}
       </Box>
