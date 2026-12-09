@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import {
   Box, CircularProgress, IconButton, InputBase, Typography,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import CloseRoundedIcon from "@mui/icons-material/Close";
 import GroupAddIcon from "@mui/icons-material/GroupAdd";
-import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 import {
-  AssistantTasksPanel, ChatProvider, ChatsList, Conversation, TeamDialog, fetchChats,
+  AssistantTasksPanel, ChatProvider, Conversation, TeamDialog, fetchChats,
   triggerUnreadChatsLoadedEvent, useAssistantTasks,
   GroupedChatsList, NotificationsList, SearchResultsPanel, FilesList, ContractorDashboardScreen,
   OwnProfileScreen, WorkDiaryScreen, fetchDiaryPositions, ProductivityReportsScreen, PaymentsScreen,
@@ -17,11 +15,12 @@ import {
 import { startMessenger, stopMessenger, ensureMessengerClient } from "../messenger/bootstrap.ts";
 import { getTokenStore, authGet } from "@regimenthq/shell-auth";
 import { Browser } from "@capacitor/browser";
-import TopBar, { AlertsButton, TopBarAction } from "../components/TopBar.tsx";
+import TopBar, { AlertsButton, TopBarAction, useLightStatusBar } from "../components/TopBar.tsx";
 import AccountButton from "../components/AccountButton.tsx";
 import PullToRefresh from "../components/PullToRefresh.tsx";
 import BottomNav, { BarTab, MessengerTab, barTabFor } from "../components/BottomNav.tsx";
 import CardHub from "../components/CardHub.tsx";
+import searchIcon from "../assets/chats/search.svg";
 import { adminCards, workCards } from "../components/hubCards.ts";
 import { registerPush } from "../services/push.ts";
 import { openWebPage } from "../services/webPages.ts";
@@ -70,6 +69,13 @@ const ROOT_TITLES: Partial<Record<MessengerTab, string>> = {
 // The organization pages: their pushed bar carries the organization switcher too (Billing's
 // root bar always does).
 const ORG_TABS: MessengerTab[] = ["team", "contracts", "timesheets", "orgReports"];
+
+// The open chat: core's Conversation fills it and paints its own dark header, so the
+// status bar's text goes light here as it does under the TopBar.
+const ChatRoom = ({ children }: { children: ReactNode }) => {
+  useLightStatusBar();
+  return <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>{children}</Box>;
+};
 
 const PUSHED_TITLES: Partial<Record<MessengerTab, string>> = {
   files: "Files",
@@ -528,23 +534,17 @@ const Messenger = () => {
             </Box>
           </>
         ) : selectedChat ? (
-          <>
-            {backHeader(
-              () => setSelectedChatId(null),
-              titleFor(selectedChat),
-              {
-                action: isAdmin && selectedChat.kind === "team" ? {
-                  label: "Manage team",
-                  icon: <ManageAccountsOutlinedIcon sx={{ fontSize: 20 }} />,
-                  onClick: () => { setTeamToEdit(selectedChat); setTeamDialogOpen(true); },
-                } : undefined,
-              },
-            )}
-            <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-              {/* Title lives in the back bar above; hide the Conversation's own. */}
-              <Conversation chat={selectedChat} focusMessageId={focusMessageId} hideTitle />
-            </Box>
-          </>
+          <ChatRoom>
+            {/* The chat room draws its own header (back, title, search, ⋮ menu). */}
+            <Conversation
+              chat={selectedChat}
+              focusMessageId={focusMessageId}
+              variant="mobile"
+              title={titleFor(selectedChat)}
+              onBack={() => setSelectedChatId(null)}
+              hideTitle
+            />
+          </ChatRoom>
         ) : openingChat ? (
           <>
             {backHeader(() => { setSelectedChatId(null); setOpeningChat(false); })}
@@ -587,14 +587,25 @@ const Messenger = () => {
             <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
               {tab === "chats" && (
                 <>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, pt: 1, pb: 0.5 }}>
-                    <Box sx={{ flex: 1, height: 40, display: "flex", alignItems: "center", gap: "8px", backgroundColor: "#FDFDFE", border: "1px solid #EBEBF1", borderRadius: "8px", px: "12px" }}>
-                      <SearchIcon sx={{ fontSize: 18, color: "#88888C" }} />
+                  {/* Figma "Search wrap": the search field over the whole list. */}
+                  <Box sx={{ display: "flex", px: 2, py: 1, flexShrink: 0 }}>
+                    <Box
+                      sx={{
+                        flex: 1, height: 44, boxSizing: "border-box", display: "flex", alignItems: "center", gap: "8px",
+                        backgroundColor: "#FDFDFE", border: "1px solid #EBEBF1", borderRadius: "8px", px: 2,
+                        "&:focus-within": { borderColor: "#5E00FF" },
+                      }}
+                    >
+                      <Box component="img" src={searchIcon} alt="" sx={{ width: 16, height: 16, flexShrink: 0 }} />
                       <InputBase
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search chats & messages…"
-                        sx={{ flex: 1, fontFamily: "Lato", fontSize: 15, "& input": { p: 0 } }}
+                        inputProps={{ "aria-label": "Search chats and messages", enterKeyHint: "search" }}
+                        sx={{
+                          flex: 1, fontFamily: "Lato", fontSize: 16, letterSpacing: "-0.16px", color: "#242427",
+                          "& input": { p: 0 }, "& input::placeholder": { color: "#88888C", opacity: 1 },
+                        }}
                       />
                       {searchQuery && (
                         <IconButton onClick={() => setSearchQuery("")} size="small" aria-label="Clear search" sx={{ p: "2px" }}>
@@ -613,22 +624,19 @@ const Messenger = () => {
                       />
                     </Box>
                   ) : (
-                    <PullToRefresh onRefresh={refresh} sx={{ flex: 1, p: 2, "& .MuiList-root": { p: 0 } }}>
-                      {assistantTasks.topItem && (
-                        <ChatsList
-                          chats={[]}
-                          selectedChatId={selectedChatId}
-                          onChatSelected={(chat) => openChat(chat.id)}
-                          topItem={assistantTasks.topItem}
-                          topItemSelected={tasksOpen}
-                          onTopItemSelected={() => { setTasksOpen(true); setSelectedChatId(null); }}
-                        />
-                      )}
+                    <PullToRefresh onRefresh={refresh} sx={{ flex: 1 }}>
                       <GroupedChatsList
                         currentUser={currentUser}
                         selectedChatId={selectedChatId}
                         onChatSelected={(chat) => openChat(chat.id)}
                         refreshSignal={groupRefresh}
+                        // The AI Summary sits with the pinned channels, as a quick-access tile.
+                        tiles={assistantTasks.topItem ? [{
+                          key: "ai-summary",
+                          title: "AI Summary",
+                          subtitle: `${assistantTasks.openCount} to review`,
+                          onClick: () => { setTasksOpen(true); setSelectedChatId(null); },
+                        }] : []}
                       />
                     </PullToRefresh>
                   )}

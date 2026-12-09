@@ -31,7 +31,7 @@
     "@mui/material": "^7.1.0",
     "@mui/x-date-pickers": "^9.15.0",
     "@rails/actioncable": "^8.0.0",
-    "@regimenthq/messenger-core": "^0.1.57",
+    "@regimenthq/messenger-core": "^0.1.101",
     "@regimenthq/shell-auth": "^0.2.0",
     "@sentry/capacitor": "4.4.0",
     "@sentry/react": "10.69.0",

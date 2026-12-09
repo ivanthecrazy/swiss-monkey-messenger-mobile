@@ -5,13 +5,13 @@ import {
   DialogTitle, Menu, MenuItem,
 } from "@mui/material";
 import { getTokenStore, logout } from "@regimenthq/shell-auth";
-import statusDotIcon from "../assets/topbar/status-dot.svg";
+import { PresenceDot, usePresence } from "@regimenthq/messenger-core";
 import { unregisterPush } from "../services/push.ts";
 import { TOP_BAR } from "./topBarColors.ts";
 
 // The stored user carries more than shell-auth's User type declares (e.g. photo_url
 // from the login serializer), so read those extra fields loosely.
-type CurrentUser = { name?: string; photo_url?: string };
+type CurrentUser = { id?: number; name?: string; photo_url?: string };
 
 const initials = (name?: string) =>
   (name || "?")
@@ -24,8 +24,8 @@ const initials = (name?: string) =>
 
 // The signed-in user's avatar in the root top bar (Figma "Profile button"), opening the
 // account menu: My Profile (onOpenProfile, the pro's own profile when the platform has it
-// on — see Messenger), Settings and Sign out. The status dot is green: someone looking at
-// this bar is in the app.
+// on — see Messenger), Settings and Sign out. The status dot is the user's own presence, as
+// others see it — online while they're looking at this bar, until the server says otherwise.
 const AccountButton = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
   const navigate = useNavigate();
   // Read once on mount; returning from Settings remounts this, so an avatar
@@ -33,6 +33,7 @@ const AccountButton = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
   const [user] = useState(getTokenStore().getUser() as CurrentUser | null);
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const presence = usePresence(user?.id) ?? "online";
 
   const signOut = async () => {
     setConfirmOpen(false);
@@ -71,12 +72,7 @@ const AccountButton = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
               ? <Box component="img" src={user.photo_url} alt="" sx={{ width: "100%", height: "100%", objectFit: "cover" }} />
               : initials(user?.name)}
           </Box>
-          <Box
-            component="img"
-            src={statusDotIcon}
-            alt=""
-            sx={{ position: "absolute", left: 18.7 - 0.48, top: 16.3 - 0.48 }}
-          />
+          <PresenceDot state={presence} />
         </Box>
       </ButtonBase>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>

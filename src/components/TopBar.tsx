@@ -28,7 +28,8 @@ const setStatusBarStyle = (style: Style) => {
   if (!Capacitor.isNativePlatform()) return;
   StatusBar.setStyle({ style }).catch(() => {});
 };
-const useLightStatusBar = () => {
+// Exported for screens that draw their own dark header (the chat room's is core's).
+export const useLightStatusBar = () => {
   useEffect(() => {
     mounted += 1;
     if (mounted === 1) setStatusBarStyle(Style.Dark);

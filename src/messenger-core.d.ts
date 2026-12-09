@@ -4,6 +4,13 @@ declare module "@regimenthq/messenger-core" {
   import { ComponentType, ReactNode } from "react";
 
   export const ChatProvider: ComponentType<{ currentUser: unknown; children: ReactNode }>;
+
+  // Status dots (online / away / offline). usePresence watches the user while mounted and
+  // is undefined until the server has said; PresenceDot sits at its parent's bottom right.
+  export type PresenceState = "online" | "away" | "offline";
+  export function usePresence(userId: number | null | undefined): PresenceState | undefined;
+  export const PresenceDot: ComponentType<{ state?: PresenceState }>;
+  export const PRESENCE_COLORS: Record<PresenceState, string>;
   export const ChatsList: ComponentType<{
     chats: any[];
     onChatSelected: (chat: any) => void;
@@ -23,6 +30,12 @@ declare module "@regimenthq/messenger-core" {
     focusMessageId?: number | null;
     // Suppress the Conversation's own header title (the shell shows it elsewhere).
     hideTitle?: boolean;
+    // "mobile": the mobile chat room, with its own dark header (back, title, search and a
+    // ⋮ action sheet), Messages / Pinned / Files tabs and the one-row composer. The header
+    // takes the top safe-area inset itself.
+    variant?: "default" | "mobile";
+    onBack?: () => void;
+    title?: string;
   }>;
 
   export type AssistantTask = {
@@ -97,6 +110,8 @@ declare module "@regimenthq/messenger-core" {
     selectedChatId: number | null;
     onChatSelected: (chat: any) => void;
     refreshSignal?: number;
+    // The host's own quick-access tiles, after the pinned channels' (the AI Summary).
+    tiles?: { key: string; title: string; subtitle: string; onClick: () => void }[];
   }>;
 
   // The Alerts inbox. Navigation is delegated to the host.
