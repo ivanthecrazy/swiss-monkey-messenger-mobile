@@ -7,6 +7,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Browser } from "@capacitor/browser";
 import { authGet, getTokenStore } from "@regimenthq/shell-auth";
 import AvatarEditDialog from "../components/AvatarEditDialog.tsx";
+import EmailNotificationsSettings from "../components/EmailNotificationsSettings.tsx";
 import TopBar from "../components/TopBar.tsx";
 import { openWebPage } from "../services/webPages.ts";
 
@@ -16,8 +17,8 @@ const initials = (name?: string) =>
   (name || "?").trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("")
     .toUpperCase();
 
-// Account screen: profile photo plus the in-app account deletion path that the
-// App Store expects (guideline 5.1.1(v)).
+// Account screen: profile photo, the email-notification switches, and the in-app
+// account deletion path that the App Store expects (guideline 5.1.1(v)).
 const Settings = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(getTokenStore().getUser() as CurrentUser | null);
@@ -76,6 +77,8 @@ const Settings = () => {
         </Stack>
 
         <Divider sx={{ my: 3 }} />
+
+        <EmailNotificationsSettings />
 
         <Typography sx={{ fontWeight: 700, fontSize: 15, mb: 1 }}>Delete account</Typography>
         <Typography sx={{ fontSize: 14, color: "#45454B", mb: 2 }}>
