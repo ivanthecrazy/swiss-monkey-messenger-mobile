@@ -36,6 +36,9 @@ declare module "@regimenthq/messenger-core" {
     variant?: "default" | "mobile";
     onBack?: () => void;
     title?: string;
+    // The composer's attach sheet: the native photo library picker (photos and videos).
+    // Without it the sheet uses the web view's file input.
+    pickFromLibrary?: () => Promise<File[]>;
   }>;
 
   export type AssistantTask = {
