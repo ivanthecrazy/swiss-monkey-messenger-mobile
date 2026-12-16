@@ -5,16 +5,16 @@ import { useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
 // The current organization's Team Members (ENABLE_APP_ORG_TEAM), a card on the Work tab: the
-// members, inviting someone, editing them, their access level, a professional's
-// schedule and report metrics, and removing them. The screen is messenger-core's, shared
-// with the desktop and the web's team page. The organization is the back bar's pill.
-const OrganizationTeam = () => {
+// members, inviting someone (the top bar's "+", which bumps `inviteSignal`), editing them,
+// their permissions, and removing them. The screen is messenger-core's phone layout of the
+// desktop's and the web's team page. The organization is the back bar's pill.
+const OrganizationTeam = ({ inviteSignal }: { inviteSignal: number }) => {
   const { loaded, current, allOrganizations } = useCurrentOrganization();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   let body = null;
   if (current?.permissions.manage_users) {
-    body = <OrganizationTeamScreen slug={current.slug} />;
+    body = <OrganizationTeamScreen slug={current.slug} variant="mobile" inviteSignal={inviteSignal} />;
   } else if (loaded && !current && allOrganizations) {
     // An admin who hasn't picked an organization yet.
     body = (

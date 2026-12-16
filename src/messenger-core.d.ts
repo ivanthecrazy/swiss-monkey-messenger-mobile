@@ -247,7 +247,12 @@ declare module "@regimenthq/messenger-core" {
   // An organization's Team Members (GET /api/organizations/:slug/team, for members who
   // may manage the team): list, invite, edit, access level, remove, a professional's
   // schedule and report metrics. Loads its own data.
-  export const OrganizationTeamScreen: ComponentType<{ slug: string }>;
+  // variant "mobile" is the phone's layout; bumping inviteSignal opens its invite page.
+  export const OrganizationTeamScreen: ComponentType<{
+    slug: string;
+    variant?: "default" | "mobile";
+    inviteSignal?: number;
+  }>;
 
   // The organization's Contracts (ENABLE_APP_ORG_CONTRACTS): search, status filter, rate,
   // weekly limit, toolkit, BAA, bonus, closing and rehiring. Loads its own data; web pages

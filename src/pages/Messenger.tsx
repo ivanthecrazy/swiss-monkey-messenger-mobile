@@ -445,6 +445,14 @@ const Messenger = () => {
     onClick: () => { setTeamToEdit(null); setTeamDialogOpen(true); },
   } : undefined;
 
+  // Team Members' "+" invites someone (Figma "TM1 · Team members"); the screen only shows
+  // to people who may manage the team, so everyone on it may invite.
+  const [inviteSignal, setInviteSignal] = useState(0);
+  const inviteMemberAction: TopBarAction = {
+    label: "Invite team member",
+    onClick: () => setInviteSignal((n) => n + 1),
+  };
+
   const work = workCards({
     openTimesheets: showTimesheets ? () => { setTimesheetsLink(null); setTab("timesheets"); } : undefined,
     openContracts: showContracts ? () => setTab("contracts") : undefined,
@@ -570,7 +578,7 @@ const Messenger = () => {
                 } else {
                   setTab(barTabFor(tab) ?? "chats");
                 }
-              }, PUSHED_TITLES[tab], { org: ORG_TABS.includes(tab) })
+              }, PUSHED_TITLES[tab], { org: ORG_TABS.includes(tab), action: tab === "team" ? inviteMemberAction : undefined })
             ) : (
               <TopBar
                 variant="root"
@@ -719,7 +727,7 @@ const Messenger = () => {
                 </Box>
               )}
 
-              {tab === "team" && showTeam && <OrganizationTeam />}
+              {tab === "team" && showTeam && <OrganizationTeam inviteSignal={inviteSignal} />}
 
               {tab === "contracts" && showContracts && <OrganizationContracts onOpenWebPath={openWebPage} />}
 
