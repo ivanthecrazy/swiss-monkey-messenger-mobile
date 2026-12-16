@@ -36,9 +36,6 @@ declare module "@regimenthq/messenger-core" {
     variant?: "default" | "mobile";
     onBack?: () => void;
     title?: string;
-    // The composer's attach sheet: the native photo library picker (photos and videos).
-    // Without it the sheet uses the web view's file input.
-    pickFromLibrary?: () => Promise<File[]>;
   }>;
 
   export type AssistantTask = {
@@ -255,7 +252,11 @@ declare module "@regimenthq/messenger-core" {
   // The organization's Contracts (ENABLE_APP_ORG_CONTRACTS): search, status filter, rate,
   // weekly limit, toolkit, BAA, bonus, closing and rehiring. Loads its own data; web pages
   // (an office's playbook, a job) open through onOpenWebPath.
-  export const OrganizationContractsScreen: ComponentType<{ slug: string; onOpenWebPath?: (path: string) => void }>;
+  export const OrganizationContractsScreen: ComponentType<{
+    slug: string;
+    onOpenWebPath?: (path: string) => void;
+    variant?: "default" | "mobile";
+  }>;
 
   export const OrganizationBillingScreen: ComponentType<{
     slug: string;
@@ -402,6 +403,7 @@ declare module "@regimenthq/messenger-core" {
     currentUserId?: number;
     isAdmin?: boolean;
     onOpenFile: (url: string) => void;
+    variant?: "default" | "mobile";
   }>;
 
   // The organization's Timesheets (ENABLE_APP_ORG_TIMESHEETS): the week per professional,
@@ -411,6 +413,7 @@ declare module "@regimenthq/messenger-core" {
     startDate?: string | null;
     userId?: number | string | null;
     onOpenUrl?: (url: string) => void;
+    variant?: "default" | "mobile";
   }>;
 }
 

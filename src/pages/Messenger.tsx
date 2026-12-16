@@ -38,7 +38,6 @@ import AdminPaymentDashboard from "../components/AdminPaymentDashboard.tsx";
 import AdminAllPayments from "../components/AdminAllPayments.tsx";
 import AdminPositions from "../components/AdminPositions.tsx";
 import AdminManualTimeRequests from "../components/AdminManualTimeRequests.tsx";
-import { pickFromLibrary } from "../services/mediaPicker.ts";
 import AdminConfirmationRequests from "../components/AdminConfirmationRequests.tsx";
 import AdminOrganizations from "../components/AdminOrganizations.tsx";
 import AdminProfessionals from "../components/AdminProfessionals.tsx";
@@ -544,7 +543,6 @@ const Messenger = () => {
               title={titleFor(selectedChat)}
               onBack={() => setSelectedChatId(null)}
               hideTitle
-              pickFromLibrary={pickFromLibrary}
             />
           </ChatRoom>
         ) : openingChat ? (

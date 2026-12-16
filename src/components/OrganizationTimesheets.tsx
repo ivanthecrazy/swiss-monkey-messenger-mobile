@@ -26,6 +26,7 @@ const OrganizationTimesheets = ({
         startDate={link?.startDate ?? null}
         userId={link?.userId ?? null}
         onOpenUrl={onOpenUrl}
+        variant="mobile"
       />
     );
   } else if (loaded && allOrganizations) {

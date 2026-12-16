@@ -7,7 +7,7 @@ import OrganizationPicker from "./OrganizationPicker.tsx";
 
 // The current organization's Productivity Reports (ENABLE_APP_ORG_REPORTS), a card on the Work tab:
 // every professional's daily reports, then one to read. The screen is messenger-core's,
-// shared with the desktop. Attachments open in the in-app browser. The organization is the
+// shared with the desktop; the phone gets its own layout (variant="mobile"). Attachments open in the in-app browser. The organization is the
 // back bar's pill. A pro's own reports are the "reports" tab (ProductivityReportsScreen).
 const OrganizationReports = ({ onOpenUrl }: { onOpenUrl: (url: string) => void }) => {
   const user = getTokenStore().getUser() as { id?: number; admin?: boolean } | null;
@@ -31,6 +31,7 @@ const OrganizationReports = ({ onOpenUrl }: { onOpenUrl: (url: string) => void }
         currentUserId={user?.id}
         isAdmin={Boolean(user?.admin)}
         onOpenFile={onOpenUrl}
+        variant="mobile"
       />
     );
   } else if (loaded && allOrganizations) {

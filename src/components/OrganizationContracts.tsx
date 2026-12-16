@@ -15,7 +15,7 @@ const OrganizationContracts = ({ onOpenWebPath }: { onOpenWebPath: (path: string
 
   let body = null;
   if (current?.permissions.manage_contracts) {
-    body = <OrganizationContractsScreen slug={current.slug} onOpenWebPath={onOpenWebPath} />;
+    body = <OrganizationContractsScreen slug={current.slug} onOpenWebPath={onOpenWebPath} variant="mobile" />;
   } else if (loaded && !current && allOrganizations) {
     // An admin who hasn't picked an organization yet.
     body = (
