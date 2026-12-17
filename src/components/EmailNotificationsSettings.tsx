@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Box, Divider, Switch, Typography } from "@mui/material";
+import { Box, Switch, Typography } from "@mui/material";
 import toast from "react-hot-toast";
 import { authGet, authPost, errorMessage } from "@regimenthq/shell-auth";
+import SettingsCard from "./account/SettingsCard.tsx";
 
 // The web Account Settings' "Manage Email Notifications" switches, over
-// GET/POST /api/email_subscription. Each switch saves as it flips. Hidden until
-// the preferences load, so a platform that predates the route shows nothing —
-// the divider after it included.
+// GET/POST /api/email_subscription, as a card of the Settings screen. Each switch saves as
+// it flips. Hidden until the preferences load, so a platform that predates the route shows
+// nothing.
 
 type Preferences = { job_notification_subscribed: boolean; message_email_subscribed: boolean };
 type Key = keyof Preferences;
@@ -14,17 +15,18 @@ type Key = keyof Preferences;
 const SWITCHES: { key: Key; label: string; description: string }[] = [
   {
     key: "job_notification_subscribed",
-    label: "New Job Notifications",
-    description: "Receive an email when new jobs are posted.",
+    label: "New job notifications",
+    description: "An email when new jobs are posted.",
   },
   {
     key: "message_email_subscribed",
-    label: "New Message Notifications",
-    description: "Receive an email when you have unread messages or someone mentions you.",
+    label: "New message notifications",
+    description: "An email when you have unread messages or someone mentions you.",
   },
 ];
 
 const switchSx = {
+  flexShrink: 0,
   "& .MuiSwitch-switchBase.Mui-checked": { color: "#5E00FF" },
   "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "#5E00FF" },
 };
@@ -61,34 +63,27 @@ const EmailNotificationsSettings = () => {
   };
 
   return (
-    <Box>
-      <Typography sx={{ fontWeight: 700, fontSize: 15, mb: 1 }}>Email notifications</Typography>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-        {SWITCHES.map(({ key, label, description }) => (
-          // A grid, so the description starts where the label does whatever the
-          // switch's width, and the switch centres on the label's row.
-          <Box
-            key={key}
-            sx={{ display: "grid", gridTemplateColumns: "auto 1fr", columnGap: "8px", alignItems: "center" }}
-          >
-            <Switch
-              checked={prefs[key]}
-              onChange={(e) => toggle(key, e.target.checked)}
-              disabled={saving}
-              sx={switchSx}
-              inputProps={{ "aria-label": label }}
-            />
-            <Typography sx={{ fontSize: 15, fontWeight: 500, color: "#171718" }}>
+    <SettingsCard title="Email notifications">
+      {SWITCHES.map(({ key, label, description }) => (
+        <Box key={key} sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontSize: 14, fontWeight: 500, lineHeight: 1.3, letterSpacing: "-0.14px", color: "#242427" }}>
               {label}
             </Typography>
-            <Typography sx={{ fontSize: 14, color: "#45454B", gridColumn: 2 }}>
+            <Typography sx={{ fontSize: 12, lineHeight: 1.3, letterSpacing: "-0.12px", color: "#66666E" }}>
               {description}
             </Typography>
           </Box>
-        ))}
-      </Box>
-      <Divider sx={{ my: 3 }} />
-    </Box>
+          <Switch
+            checked={prefs[key]}
+            onChange={(e) => toggle(key, e.target.checked)}
+            disabled={saving}
+            sx={switchSx}
+            inputProps={{ "aria-label": label }}
+          />
+        </Box>
+      ))}
+    </SettingsCard>
   );
 };
 

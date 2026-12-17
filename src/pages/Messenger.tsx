@@ -21,6 +21,7 @@ import PullToRefresh from "../components/PullToRefresh.tsx";
 import BottomNav, { BarTab, MessengerTab, barTabFor } from "../components/BottomNav.tsx";
 import CardHub from "../components/CardHub.tsx";
 import searchIcon from "../assets/chats/search.svg";
+import helpIcon from "../assets/topbar/help.svg";
 import { adminCards, workCards } from "../components/hubCards.ts";
 import { registerPush } from "../services/push.ts";
 import { openWebPage } from "../services/webPages.ts";
@@ -43,6 +44,7 @@ import AdminOrganizations from "../components/AdminOrganizations.tsx";
 import AdminProfessionals from "../components/AdminProfessionals.tsx";
 import AdminUsers from "../components/AdminUsers.tsx";
 import AdminPageStack, { ADMIN_PAGE_TITLES, openAdminWebPath } from "../components/AdminPageStack.tsx";
+import { canSaveFiles, saveBlob, saveFile } from "../services/saveFile.ts";
 
 // Single-pane mobile messenger. A bottom nav switches between Home, Chats (grouped list +
 // search), Work (a card per tool: an office user's Timesheets, Contracts, Team, Reports, a
@@ -427,7 +429,6 @@ const Messenger = () => {
     return other?.name || chat.job?.title || "Chat";
   };
 
-  const openFile = (url: string) => { window.open(url, "_blank"); };
   const openCompliance = (from: { tab: MessengerTab; profile: boolean } | null) => {
     setComplianceFrom(from);
     setProfileOpen(false);
@@ -444,6 +445,15 @@ const Messenger = () => {
     icon: <GroupAddIcon sx={{ fontSize: 20 }} />,
     onClick: () => { setTeamToEdit(null); setTeamDialogOpen(true); },
   } : undefined;
+
+  // Billing's "?" opens "How billing & payments work" (Figma "B5"), as the web page's
+  // "How it works" does.
+  const [howItWorksSignal, setHowItWorksSignal] = useState(0);
+  const billingHelpAction: TopBarAction = {
+    label: "How billing works",
+    icon: <Box component="img" src={helpIcon} alt="" sx={{ width: 20, height: 20 }} />,
+    onClick: () => setHowItWorksSignal((n) => n + 1),
+  };
 
   // Team Members' "+" invites someone (Figma "TM1 · Team members"); the screen only shows
   // to people who may manage the team, so everyone on it may invite.
@@ -583,7 +593,7 @@ const Messenger = () => {
               <TopBar
                 variant="root"
                 title={ROOT_TITLES[tab]}
-                action={newTeamAction}
+                action={tab === "billing" && showBilling ? billingHelpAction : newTeamAction}
                 headerActions={(
                   <>
                     <AlertsButton unread={alertsUnread} onClick={openAlerts} />
@@ -777,6 +787,8 @@ const Messenger = () => {
                     ? ({ startDate, userId }) => { setTimesheetsLink({ startDate, userId }); setTab("timesheets"); }
                     : undefined}
                   refreshSignal={browserClosedAt}
+                  howItWorksSignal={howItWorksSignal}
+                  onSaveFile={canSaveFiles() ? saveBlob : undefined}
                 />
               )}
 
@@ -787,8 +799,12 @@ const Messenger = () => {
               )}
 
               {tab === "files" && (
-                <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", p: 2 }}>
-                  <FilesList onOpenUrl={openFile} hideHeader />
+                <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  <FilesList
+                    variant="mobile"
+                    onOpenUrl={(url) => { Browser.open({ url }).catch(() => {}); }}
+                    onSaveFile={canSaveFiles() ? saveFile : undefined}
+                  />
                 </Box>
               )}
             </Box>

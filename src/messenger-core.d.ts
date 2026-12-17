@@ -11,6 +11,8 @@ declare module "@regimenthq/messenger-core" {
   export function usePresence(userId: number | null | undefined): PresenceState | undefined;
   export const PresenceDot: ComponentType<{ state?: PresenceState }>;
   export const PRESENCE_COLORS: Record<PresenceState, string>;
+  // The help center: `helpPath` (relative) once the platform's /help is live, else `fallbackUrl`.
+  export function resourceUrl(fallbackUrl: string, helpPath?: string): string;
   export const ChatsList: ComponentType<{
     chats: any[];
     onChatSelected: (chat: any) => void;
@@ -164,6 +166,14 @@ declare module "@regimenthq/messenger-core" {
   export const FilesList: ComponentType<{
     onOpenUrl?: (url: string) => void;
     hideHeader?: boolean;
+    // "mobile": the phone's layout. Download calls onSaveFile, which saves the file and
+    // resolves to where it went ("Files"); without it, Download opens onOpenUrl.
+    variant?: "mobile";
+    // onProgress gets the share saved so far (0–1), for the page's progress indicators.
+    onSaveFile?: (
+      file: { id: number; name: string; download_url?: string; url?: string; size?: number },
+      options?: { onProgress?: (fraction: number) => void },
+    ) => Promise<string>;
   }>;
 
   // A pro's Home: the onboarding checklist and their offices (GET /api/dashboard).
@@ -271,6 +281,13 @@ declare module "@regimenthq/messenger-core" {
     onOpenTimesheets?: (target: { slug: string; startDate: string; userId: number | string }) => void;
     // Any value; a change reloads the page (e.g. when an in-app browser closes).
     refreshSignal?: unknown;
+    // "mobile": the phone's layout (cards, sheets, an in-app receipt).
+    variant?: "default" | "mobile";
+    // Mobile: any change opens "How billing & payments work".
+    howItWorksSignal?: number;
+    // Saves a receipt's PDF to the phone, resolving to where it went; without it Download
+    // PDF opens the web's PDF.
+    onSaveFile?: (file: { name: string; blob: Blob }) => Promise<string>;
   }>;
 
   // Admin → Ops Assistant (ENABLE_APP_OPS_ASSISTANT): an admin's question-and-answer thread.
