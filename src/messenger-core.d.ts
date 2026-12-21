@@ -124,6 +124,9 @@ declare module "@regimenthq/messenger-core" {
     onUnreadChange?: (count: number) => void;
     onOpenAttachment?: (url: string) => void;
     hideHeader?: boolean;
+    // "mobile": the phone's list (no header of its own); bump markAllReadSignal to mark all read.
+    variant?: "mobile";
+    markAllReadSignal?: number;
   }>;
 
   // Tabbed search results (Conversations + Messages). Host owns the input.

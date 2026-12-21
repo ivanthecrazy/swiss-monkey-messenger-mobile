@@ -5,6 +5,7 @@ import {
 } from "@mui/material";
 import CloseRoundedIcon from "@mui/icons-material/Close";
 import GroupAddIcon from "@mui/icons-material/GroupAdd";
+import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import {
   AssistantTasksPanel, ChatProvider, Conversation, TeamDialog, fetchChats,
   triggerUnreadChatsLoadedEvent, useAssistantTasks,
@@ -251,6 +252,7 @@ const Messenger = () => {
   }, [openHome, dashboardEnabled]);
   const [searchQuery, setSearchQuery] = useState("");
   const [alertsUnread, setAlertsUnread] = useState(0);
+  const [markAllReadSignal, setMarkAllReadSignal] = useState(0);
   // The Alerts badge: seeded here, then live from the cable (the list keeps it in sync
   // while it's open).
   useEffect(() => {
@@ -574,8 +576,14 @@ const Messenger = () => {
         ) : (
           <>
             {tab === "alerts" ? (
-              // The list titles itself (with Mark all as read).
-              backHeader(() => setTab(alertsFrom))
+              // Figma "A1 · Alerts": Mark all as read is the bar's action, as the desktop has it.
+              backHeader(() => setTab(alertsFrom), "Alerts", {
+                action: alertsUnread > 0 ? {
+                  label: "Mark all as read",
+                  icon: <DoneAllRoundedIcon sx={{ fontSize: 20, color: "#210066" }} />,
+                  onClick: () => setMarkAllReadSignal((n) => n + 1),
+                } : undefined,
+              })
             ) : PUSHED_TITLES[tab] !== undefined ? (
               backHeader(() => {
                 if (tab === "reports" && reportsFromHome) {
@@ -687,8 +695,10 @@ const Messenger = () => {
               )}
 
               {tab === "alerts" && (
-                <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", p: 2 }}>
+                <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
                   <NotificationsList
+                    variant="mobile"
+                    markAllReadSignal={markAllReadSignal}
                     currentUserId={currentUserId}
                     onOpenChat={(chatId, messageId) => openChat(chatId, messageId ?? null)}
                     onOpenUrl={openWebPage}
