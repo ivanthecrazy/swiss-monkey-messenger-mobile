@@ -190,6 +190,8 @@ declare module "@regimenthq/messenger-core" {
     onOpenReports?: (report: { organizationSlug: string; id: number } | null) => void;
     // Compliance center links (/compliance_center) open the in-app one instead.
     onOpenComplianceCenter?: () => void;
+    // Practice playbook links (/organizations/:slug/office[/:id]) open the in-app one instead.
+    onOpenPlaybook?: (target: { slug: string; officeId: number | null }) => void;
   }>;
 
   // A web path → a one-time signed-in handoff URL (POST /api/web_sessions); absolute
@@ -440,6 +442,20 @@ declare module "@regimenthq/messenger-core" {
     onOpenUrl?: (url: string) => void;
     variant?: "default" | "mobile";
   }>;
+
+  // Practice Locations and each office's Practice Playbook (ENABLE_APP_PRACTICE_PLAYBOOK).
+  // Loads its own data; `initialOfficeId` opens that office's playbook first.
+  export const PracticePlaybookScreen: ComponentType<{
+    slug: string;
+    initialOfficeId?: number | null;
+    onOpenUrl: (url: string) => void;
+    variant?: "default" | "mobile";
+    // Bumping it adds a location (the top bar's "+"), when the viewer may.
+    addSignal?: number;
+  }>;
+
+  // The web's Practice Locations / Playbook path → its organization and office (null otherwise).
+  export function playbookPath(path: string): { slug: string; officeId: number | null } | null;
 }
 
 declare module "@rails/actioncable" {

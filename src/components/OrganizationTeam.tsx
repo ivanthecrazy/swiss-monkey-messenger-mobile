@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { OrganizationTeamScreen } from "@regimenthq/messenger-core";
-import { useCurrentOrganization } from "../services/currentOrganization.ts";
+import { canChooseOrganization, useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
 // The current organization's Team Members (ENABLE_APP_ORG_TEAM), a card on the Work tab: the
@@ -9,14 +9,15 @@ import OrganizationPicker from "./OrganizationPicker.tsx";
 // their permissions, and removing them. The screen is messenger-core's phone layout of the
 // desktop's and the web's team page. The organization is the back bar's pill.
 const OrganizationTeam = ({ inviteSignal }: { inviteSignal: number }) => {
-  const { loaded, current, allOrganizations } = useCurrentOrganization();
+  const organizations = useCurrentOrganization();
+  const { loaded, current } = organizations;
   const [pickerOpen, setPickerOpen] = useState(false);
 
   let body = null;
   if (current?.permissions.manage_users) {
     body = <OrganizationTeamScreen slug={current.slug} variant="mobile" inviteSignal={inviteSignal} />;
-  } else if (loaded && !current && allOrganizations) {
-    // An admin who hasn't picked an organization yet.
+  } else if (loaded && !current && canChooseOrganization(organizations)) {
+    // Nothing picked yet (an admin, or a member of several organizations).
     body = (
       <Box sx={{ p: 4, textAlign: "center" }}>
         <Typography sx={{ mb: 2, color: "#45454B" }}>Choose an organization to see its team.</Typography>

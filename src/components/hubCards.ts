@@ -56,12 +56,14 @@ const complianceStatus: Status = (summary) => (
 // An office user's, ordered by how often managers open them (the design's note); a pro's
 // are their own pages. Files is everyone's.
 export const workCards = ({
-  openTimesheets, openContracts, openTeam, openOrgReports, openWorkDiary, openReports, openCompliance, openFiles,
+  openTimesheets, openContracts, openTeam, openOrgReports, openPlaybook, openWorkDiary, openReports, openCompliance,
+  openFiles,
 }: {
   openTimesheets?: () => void;
   openContracts?: () => void;
   openTeam?: () => void;
   openOrgReports?: () => void;
+  openPlaybook?: () => void;
   openWorkDiary?: () => void;
   openReports?: () => void;
   openCompliance?: () => void;
@@ -71,6 +73,7 @@ export const workCards = ({
   ...card("contracts", "Contracts", contractsIcon, "Active contracts", openContracts, always("Active contracts")),
   ...card("team", "Team members", teamIcon, "Practice staff", openTeam, teamStatus),
   ...card("reports", "Productivity reports", productivityIcon, "Daily reports", openOrgReports, always("New this week")),
+  ...card("playbook", "Practice playbook", buildingIcon, "Locations and office details", openPlaybook),
   ...card("work_diary", "Work Diary", clockIcon, "Your tracked time", openWorkDiary, always("Active contracts")),
   ...card("reports", "Productivity reports", productivityIcon, "Your daily reports", openReports, always("This week")),
   ...card("compliance", "Compliance Center", shieldCheckIcon, "Certificates and agreements", openCompliance, complianceStatus),

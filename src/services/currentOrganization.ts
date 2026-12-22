@@ -80,10 +80,10 @@ export const searchOrganizations = async (query: string, limit = 50) => {
 };
 
 // (Re)loads the list. Keeps the picked organization while the user can still open it
-// (refreshed, so a permission changed on the web shows), else a member falls back to
-// their first organization — so a membership that ended never leaves a page pointing
-// at an organization the server would 404. An admin with nothing picked starts with
-// none rather than whichever comes first alphabetically.
+// (refreshed, so a permission changed on the web shows), else there is none until the
+// user picks one — so a membership that ended never leaves a page pointing at an
+// organization the server would 404, and nobody lands on whichever comes first. The one
+// exception is a member of a single organization: there is nothing to choose.
 export const loadOrganizations = (): Promise<void> => {
   const userId = storedUserId();
   if (userId === null) {
@@ -101,7 +101,7 @@ export const loadOrganizations = (): Promise<void> => {
 
       let current = organizations.find((o) => o.slug === picked) || null;
       if (!current && picked && (hasMore || allOrganizations)) current = await fetchOne(picked);
-      if (!current && !allOrganizations) current = organizations[0] || null;
+      if (!current && !allOrganizations && !hasMore && organizations.length === 1) [current] = organizations;
 
       if (storedUserId() !== userId) return; // signed out / switched while loading
       set({
@@ -121,6 +121,19 @@ export const selectOrganization = (organization: Organization) => {
   if (state.userId === null || organization.slug === state.current?.slug) return;
   writePicked(state.userId, organization.slug);
   set({ ...state, current: organization });
+};
+
+// Whether there is an organization to pick while none is: the organization pages ask for one.
+export const canChooseOrganization = (s: State) => s.allOrganizations || s.hasMore || s.organizations.length > 0;
+
+// Whether the organization pages behind `permission` (any membership, without one) are
+// open: for the current organization once one is picked; before that, if any organization
+// the user could pick grants it (every one does, for an admin), so the page is there to
+// pick one from.
+export const organizationAllows = (s: State, permission?: keyof OrganizationPermissions) => {
+  const grants = (o: Organization) => (permission ? o.permissions[permission] === true : true);
+  if (s.current) return grants(s.current);
+  return s.allOrganizations || s.hasMore || s.organizations.some(grants);
 };
 
 const subscribe = (listener: () => void) => {

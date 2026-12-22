@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { OrganizationBillingScreen } from "@regimenthq/messenger-core";
-import { useCurrentOrganization } from "../services/currentOrganization.ts";
+import { canChooseOrganization, useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
 // The current organization's Billing & Payments (ENABLE_APP_ORG_BILLING), its own bottom-bar tab.
@@ -23,7 +23,8 @@ const OrganizationBilling = ({
   // Saves a receipt's PDF to the phone (native only).
   onSaveFile?: (file: { name: string; blob: Blob }) => Promise<string>;
 }) => {
-  const { loaded, current, allOrganizations } = useCurrentOrganization();
+  const organizations = useCurrentOrganization();
+  const { loaded, current } = organizations;
   const [pickerOpen, setPickerOpen] = useState(false);
 
   let body = null;
@@ -40,8 +41,8 @@ const OrganizationBilling = ({
         onSaveFile={onSaveFile}
       />
     );
-  } else if (loaded && !current && allOrganizations) {
-    // An admin who hasn't picked an organization yet.
+  } else if (loaded && !current && canChooseOrganization(organizations)) {
+    // Nothing picked yet (an admin, or a member of several organizations).
     body = (
       <Box sx={{ p: 4, textAlign: "center" }}>
         <Typography sx={{ mb: 2, color: "#45454B" }}>Choose an organization to see its billing.</Typography>

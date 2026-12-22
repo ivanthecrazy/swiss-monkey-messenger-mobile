@@ -11,7 +11,7 @@ import {
   triggerUnreadChatsLoadedEvent, useAssistantTasks,
   GroupedChatsList, NotificationsList, SearchResultsPanel, FilesList, ContractorDashboardScreen,
   OwnProfileScreen, WorkDiaryScreen, fetchDiaryPositions, ProductivityReportsScreen, PaymentsScreen,
-  ComplianceCenterScreen, type AdminAppPage,
+  ComplianceCenterScreen, playbookPath, type AdminAppPage,
 } from "@regimenthq/messenger-core";
 import { startMessenger, stopMessenger, ensureMessengerClient } from "../messenger/bootstrap.ts";
 import { getTokenStore, authGet } from "@regimenthq/shell-auth";
@@ -26,12 +26,13 @@ import helpIcon from "../assets/topbar/help.svg";
 import { adminCards, workCards } from "../components/hubCards.ts";
 import { registerPush } from "../services/push.ts";
 import { openWebPage } from "../services/webPages.ts";
-import { useCurrentOrganization } from "../services/currentOrganization.ts";
+import { organizationAllows, useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationHome from "../components/OrganizationHome.tsx";
 import OrganizationBilling from "../components/OrganizationBilling.tsx";
 import OrganizationTeam from "../components/OrganizationTeam.tsx";
 import OrganizationContracts from "../components/OrganizationContracts.tsx";
 import OrganizationTimesheets from "../components/OrganizationTimesheets.tsx";
+import PracticePlaybook from "../components/PracticePlaybook.tsx";
 import OrganizationReports from "../components/OrganizationReports.tsx";
 import OpsAssistant from "../components/OpsAssistant.tsx";
 import AdminDashboard from "../components/AdminDashboard.tsx";
@@ -69,9 +70,11 @@ const ROOT_TITLES: Partial<Record<MessengerTab, string>> = {
   admin: "Admin",
 };
 
-// The organization pages: their pushed bar carries the organization switcher too (Billing's
-// root bar always does).
-const ORG_TABS: MessengerTab[] = ["team", "contracts", "timesheets", "orgReports"];
+// The screens that show the current organization, so their bar carries the organization
+// switcher: pushed organization pages, and the bottom-bar screens an office user's
+// organization fills (Home is its dashboard, Work its pages' numbers).
+const ORG_TABS: MessengerTab[] = ["team", "contracts", "timesheets", "orgReports", "playbook"];
+const ORG_ROOT_TABS: MessengerTab[] = ["home", "work", "billing"];
 
 // The open chat: core's Conversation fills it and paints its own dark header, so the
 // status bar's text goes light here as it does under the TopBar.
@@ -89,6 +92,7 @@ const PUSHED_TITLES: Partial<Record<MessengerTab, string>> = {
   contracts: "",
   timesheets: "",
   orgReports: "",
+  playbook: "",
   opsAssistant: "",
   adminDashboard: "",
   adminTimeTracking: "Time Tracking",
@@ -148,21 +152,35 @@ const Messenger = () => {
   const [complianceFrom, setComplianceFrom] = useState<{ tab: MessengerTab; profile: boolean } | null>(null);
   // An office user's organization Billing & Payments (ENABLE_APP_ORG_BILLING), its own bar
   // button: for the current organization (picked in the top bar) when it grants them
-  // view_billing, and for an admin always (the screen asks them to pick one).
+  // view_billing; before one is picked, if any of theirs does (every one, for an admin —
+  // the screen asks them to pick one).
   const [orgBillingEnabled, setOrgBillingEnabled] = useState(false);
-  const { current: currentOrganization, allOrganizations } = useCurrentOrganization();
-  const showHome = dashboardEnabled && (isContractorUser || Boolean(currentOrganization || allOrganizations));
-  const showBilling = orgBillingEnabled && Boolean(currentOrganization?.permissions.view_billing || allOrganizations);
+  const organizations = useCurrentOrganization();
+  const { current: currentOrganization } = organizations;
+  const orgAllows = (permission?: Parameters<typeof organizationAllows>[1]) => organizationAllows(organizations, permission);
+  const showHome = dashboardEnabled && (isContractorUser || orgAllows());
+  const showBilling = orgBillingEnabled && orgAllows("view_billing");
   // Its Team Members (ENABLE_APP_ORG_TEAM), the same way, for those who may manage the team.
   const [orgTeamEnabled, setOrgTeamEnabled] = useState(false);
-  const showTeam = orgTeamEnabled && Boolean(currentOrganization?.permissions.manage_users || allOrganizations);
+  const showTeam = orgTeamEnabled && orgAllows("manage_users");
   const [orgContractsEnabled, setOrgContractsEnabled] = useState(false);
   // Timesheets have no permission of their own: any office member of the organization.
   const [orgTimesheetsEnabled, setOrgTimesheetsEnabled] = useState(false);
-  const showTimesheets = orgTimesheetsEnabled && Boolean(currentOrganization || allOrganizations);
+  const showTimesheets = orgTimesheetsEnabled && orgAllows();
   // Its Productivity Reports (ENABLE_APP_ORG_REPORTS), for those with access to reports.
   const [orgReportsEnabled, setOrgReportsEnabled] = useState(false);
-  const showOrgReports = orgReportsEnabled && Boolean(currentOrganization?.permissions.access_reports || allOrganizations);
+  const showOrgReports = orgReportsEnabled && orgAllows("access_reports");
+  // The Practice Playbook (ENABLE_APP_PRACTICE_PLAYBOOK): an office user's Work card, for any
+  // office member of the organization, as on the web. Anyone (a pro too) gets it from a
+  // playbook link (their office dashboard, a contract): `playbookLink` names the organization
+  // and office, and the screen Back returns to.
+  const [playbookEnabled, setPlaybookEnabled] = useState(false);
+  const showPlaybook = playbookEnabled && !isContractorUser && orgAllows();
+  const [playbookLink, setPlaybookLink] = useState<{ slug: string; officeId: number | null; from: MessengerTab } | null>(null);
+  // Another organization picked in the back bar replaces a link's (an office user's).
+  useEffect(() => {
+    if (!isContractorUser) setPlaybookLink(null);
+  }, [currentOrganization?.slug, isContractorUser]);
   // Admin pages, the Admin tab's cards; the server turns each on for admins only.
   const [showOpsAssistant, setShowOpsAssistant] = useState(false);
   const [showAdminDashboard, setShowAdminDashboard] = useState(false);
@@ -188,7 +206,7 @@ const Messenger = () => {
   // Billing's timer links open the Timesheets on that week and professional.
   const [timesheetsLink, setTimesheetsLink] = useState<{ startDate: string; userId: number | string } | null>(null);
   const showContracts = orgContractsEnabled
-    && Boolean(currentOrganization?.permissions.manage_contracts || allOrganizations);
+    && orgAllows("manage_contracts");
   // Bumped when the in-app browser closes (the pro coming back from Stripe), which
   // doesn't focus the web view, so the Payments screen reloads the account's state.
   const [browserClosedAt, setBrowserClosedAt] = useState(0);
@@ -213,7 +231,7 @@ const Messenger = () => {
       enable_admin_all_payments?: boolean; enable_admin_positions?: boolean;
       enable_admin_manual_time_requests?: boolean; enable_admin_confirmation_requests?: boolean;
       enable_admin_organizations?: boolean; enable_admin_professionals?: boolean;
-      enable_admin_users?: boolean;
+      enable_admin_users?: boolean; enable_practice_playbook?: boolean;
     }>("config")
       .then((cfg) => {
         setDashboardEnabled(cfg?.enable_app_dashboard === true);
@@ -227,6 +245,7 @@ const Messenger = () => {
         setOrgContractsEnabled(!isContractor && cfg?.enable_org_contracts === true);
         setOrgTimesheetsEnabled(!isContractor && cfg?.enable_org_timesheets === true);
         setOrgReportsEnabled(!isContractor && cfg?.enable_org_reports === true);
+        setPlaybookEnabled(cfg?.enable_practice_playbook === true);
         setShowOpsAssistant(cfg?.enable_ops_assistant === true);
         setShowAdminDashboard(cfg?.enable_admin_dashboard === true);
         setShowAdminTimeTracking(cfg?.enable_admin_time_tracking === true);
@@ -465,11 +484,34 @@ const Messenger = () => {
     onClick: () => setInviteSignal((n) => n + 1),
   };
 
+  // Practice Locations' "+" adds a location, as Team Members' invites: for the practice's
+  // owners and admins (the screen offers nothing else to add), not on a pro's linked playbook.
+  const [addLocationSignal, setAddLocationSignal] = useState(0);
+  const canAddLocation = !isContractorUser && !playbookLink
+    && (currentOrganization?.role === "owner" || currentOrganization?.role === "admin");
+  const addLocationAction: TopBarAction | undefined = canAddLocation ? {
+    label: "Add practice location",
+    onClick: () => setAddLocationSignal((n) => n + 1),
+  } : undefined;
+
+  // A web path from Home or Contracts: a practice playbook opens the app's own while it is on,
+  // any other page on the web, signed in.
+  const openWebPathOrPlaybook = (path: string) => {
+    const target = playbookEnabled ? playbookPath(path) : null;
+    if (target) {
+      setPlaybookLink({ ...target, from: tab });
+      setTab("playbook");
+    } else {
+      openWebPage(path);
+    }
+  };
+
   const work = workCards({
     openTimesheets: showTimesheets ? () => { setTimesheetsLink(null); setTab("timesheets"); } : undefined,
     openContracts: showContracts ? () => setTab("contracts") : undefined,
     openTeam: showTeam ? () => setTab("team") : undefined,
     openOrgReports: showOrgReports ? () => setTab("orgReports") : undefined,
+    openPlaybook: showPlaybook ? () => { setPlaybookLink(null); setTab("playbook"); } : undefined,
     openWorkDiary: showWorkDiary ? () => setTab("time") : undefined,
     openReports: showReports ? () => { setReportsFromHome(null); setTab("reports"); } : undefined,
     openCompliance: showCompliance ? () => openCompliance(null) : undefined,
@@ -589,6 +631,9 @@ const Messenger = () => {
                 if (tab === "reports" && reportsFromHome) {
                   setReportsFromHome(null);
                   setTab("home");
+                } else if (tab === "playbook" && playbookLink) {
+                  setTab(playbookLink.from);
+                  setPlaybookLink(null);
                 } else if (tab === "compliance" && complianceFrom) {
                   setComplianceFrom(null);
                   setTab(complianceFrom.tab);
@@ -596,11 +641,18 @@ const Messenger = () => {
                 } else {
                   setTab(barTabFor(tab) ?? "chats");
                 }
-              }, PUSHED_TITLES[tab], { org: ORG_TABS.includes(tab), action: tab === "team" ? inviteMemberAction : undefined })
+              },
+              // A pro's playbook (from a link) is no organization of theirs to switch.
+              tab === "playbook" && isContractorUser ? "Practice Playbook" : PUSHED_TITLES[tab],
+              {
+                org: ORG_TABS.includes(tab) && !(tab === "playbook" && isContractorUser),
+                action: tab === "team" ? inviteMemberAction : tab === "playbook" ? addLocationAction : undefined,
+              })
             ) : (
               <TopBar
                 variant="root"
                 title={ROOT_TITLES[tab]}
+                org={ORG_ROOT_TABS.includes(tab)}
                 action={tab === "billing" && showBilling ? billingHelpAction : newTeamAction}
                 headerActions={(
                   <>
@@ -672,7 +724,7 @@ const Messenger = () => {
               {tab === "home" && showHome && !isContractorUser && (
                 <OrganizationHome
                   onOpenUrl={(url) => { Browser.open({ url }); }}
-                  onOpenWebPath={openWebPage}
+                  onOpenWebPath={openWebPathOrPlaybook}
                   onOpenReports={showOrgReports ? () => setTab("orgReports") : undefined}
                 />
               )}
@@ -690,6 +742,10 @@ const Messenger = () => {
                       setTab("reports");
                     } : undefined}
                     onOpenComplianceCenter={showCompliance ? () => openCompliance({ tab: "home", profile: false }) : undefined}
+                    onOpenPlaybook={playbookEnabled ? (target) => {
+                      setPlaybookLink({ ...target, from: "home" });
+                      setTab("playbook");
+                    } : undefined}
                   />
                 </Box>
               )}
@@ -749,10 +805,18 @@ const Messenger = () => {
 
               {tab === "team" && showTeam && <OrganizationTeam inviteSignal={inviteSignal} />}
 
-              {tab === "contracts" && showContracts && <OrganizationContracts onOpenWebPath={openWebPage} />}
+              {tab === "contracts" && showContracts && <OrganizationContracts onOpenWebPath={openWebPathOrPlaybook} />}
 
               {tab === "timesheets" && showTimesheets && (
                 <OrganizationTimesheets link={timesheetsLink} onOpenUrl={(url) => { Browser.open({ url }); }} />
+              )}
+
+              {tab === "playbook" && playbookEnabled && (playbookLink || showPlaybook) && (
+                <PracticePlaybook
+                  link={playbookLink}
+                  addSignal={addLocationSignal}
+                  onOpenUrl={(url) => { Browser.open({ url }); }}
+                />
               )}
 
               {tab === "orgReports" && orgReportsEnabled && (

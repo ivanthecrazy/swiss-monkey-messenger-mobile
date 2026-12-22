@@ -18,11 +18,13 @@ export type MessengerTab =
   "home" | "chats" | "alerts" | "work" | "admin" | "files" | "time" | "reports" | "payments" | "compliance" | "billing" | "team"
   | "contracts" | "timesheets" | "orgReports" | "opsAssistant" | "adminDashboard" | "adminTimeTracking" | "adminPaymentDashboard"
   | "adminAllPayments" | "adminPositions" | "adminManualTimeRequests" | "adminConfirmationRequests" | "adminOrganizations"
-  | "adminProfessionals" | "adminUsers";
+  | "adminProfessionals" | "adminUsers" | "playbook";
 
 export type BarTab = "home" | "chats" | "work" | "billing" | "payments" | "admin";
 
-export const WORK_TABS: MessengerTab[] = ["work", "files", "time", "reports", "compliance", "contracts", "timesheets", "orgReports", "team"];
+export const WORK_TABS: MessengerTab[] = [
+  "work", "files", "time", "reports", "compliance", "contracts", "timesheets", "orgReports", "team", "playbook",
+];
 export const ADMIN_TABS: MessengerTab[] = ["admin", "opsAssistant", "adminDashboard", "adminTimeTracking", "adminPaymentDashboard",
   "adminAllPayments", "adminPositions", "adminManualTimeRequests", "adminConfirmationRequests", "adminOrganizations",
   "adminProfessionals", "adminUsers"];

@@ -9,8 +9,10 @@ import OrganizationSwitcher from "./OrganizationSwitcher.tsx";
 import { TOP_BAR } from "./topBarColors.ts";
 
 // The app's top bar (Figma "Top Bar", dark theme). Two kinds:
-// - root: a bottom-nav screen. Organization switcher on the left, the Alerts bell and the
-//   account avatar on the right (`headerActions`), and the large screen title below.
+// - root: a bottom-nav screen. The Alerts bell and the account avatar on the right
+//   (`headerActions`), and the large screen title below; `org` puts the organization
+//   switcher on the left, for the screens that show the current organization (Home, Work,
+//   Billing) — Chats, Admin and the rest are organization-agnostic.
 // - pushed: a screen opened from another. Back chevron, centered title, and an optional
 //   action on the right; `org` adds the organization switcher row above it, for the
 //   organization pages (Billing, Team, …).
@@ -103,7 +105,7 @@ const TopBar = (props: Props) => {
             gap: 1, px: 2, py: 1, minHeight: 32,
           }}
         >
-          <OrganizationSwitcher />
+          {org && <OrganizationSwitcher />}
           {props.variant === "root" && props.headerActions && (
             // ml auto: a pro has no switcher, and the actions still sit on the right.
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, ml: "auto" }}>{props.headerActions}</Box>
