@@ -32,6 +32,8 @@ const DEFAULT_FLAGS = {
   // Contracts page (as on the web): off until the server says otherwise.
   enableOfferAcknowledgements: false,
   enableGiveBonus: false,
+  // Members' own direct messages and teams: off until the server says otherwise.
+  enableMemberChats: false,
   // Links shown or copied in the app (a profile's public URL) point at the platform.
   platformOrigin: PLATFORM_ORIGIN,
 };
@@ -44,6 +46,7 @@ type ServerConfig = {
   enable_public_knowledge_base?: boolean;
   enable_offer_acknowledgements?: boolean;
   enable_give_bonus?: boolean;
+  enable_member_chats?: boolean;
 };
 
 // Pull the messenger feature flags from the platform (GET /api/config) so the
@@ -67,6 +70,8 @@ const loadFeatureFlags = async () => {
       // through Change rate); Give Bonus.
       enableOfferAcknowledgements: cfg.enable_offer_acknowledgements === true,
       enableGiveBonus: cfg.enable_give_bonus === true,
+      // Professionals and office users start their own direct messages and teams.
+      enableMemberChats: cfg.enable_member_chats === true,
       platformOrigin: PLATFORM_ORIGIN,
       // No org context in the desktop shell; only used for the web deep-link.
       currentOrganization: null,
