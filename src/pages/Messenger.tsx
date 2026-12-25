@@ -11,7 +11,7 @@ import {
   triggerUnreadChatsLoadedEvent, useAssistantTasks,
   GroupedChatsList, NotificationsList, SearchResultsPanel, FilesList, ContractorDashboardScreen,
   OwnProfileScreen, WorkDiaryScreen, fetchDiaryPositions, ProductivityReportsScreen, PaymentsScreen,
-  ComplianceCenterScreen, playbookPath, type AdminAppPage,
+  ComplianceCenterScreen, ReferPracticeButton, ReferPracticeDialogHost, playbookPath, type AdminAppPage,
 } from "@regimenthq/messenger-core";
 import { startMessenger, stopMessenger, ensureMessengerClient } from "../messenger/bootstrap.ts";
 import { getTokenStore, authGet } from "@regimenthq/shell-auth";
@@ -549,6 +549,7 @@ const Messenger = () => {
 
   return (
     <ChatProvider currentUser={currentUser}>
+      <ReferPracticeDialogHost currentUser={currentUser} onBackToMessages={() => setTab("chats")} />
       <Box
         sx={{
           height: "100vh",
@@ -656,6 +657,8 @@ const Messenger = () => {
                 action={tab === "billing" && showBilling ? billingHelpAction : newTeamAction}
                 headerActions={(
                   <>
+                    {/* The organization switcher needs the room its label would take. */}
+                    <ReferPracticeButton tone="dark" compact={ORG_ROOT_TABS.includes(tab) && !isContractorUser} height={32} />
                     <AlertsButton unread={alertsUnread} onClick={openAlerts} />
                     <AccountButton onOpenProfile={showProfile ? () => setProfileOpen(true) : undefined} />
                   </>

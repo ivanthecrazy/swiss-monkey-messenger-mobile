@@ -443,6 +443,17 @@ declare module "@regimenthq/messenger-core" {
     variant?: "default" | "mobile";
   }>;
 
+  // "Refer a practice" (ENABLE_PRACTICE_REFERRALS): the header button (nothing while it's off), and the
+  // form, which its one mounted host shows on openReferPractice().
+  export const ReferPracticeButton: ComponentType<{
+    tone?: "light" | "dark"; compact?: boolean | "xs"; height?: number;
+  }>;
+  export const ReferPracticeDialogHost: ComponentType<{
+    currentUser: object | null; onBackToMessages?: () => void;
+  }>;
+  export function openReferPractice(): void;
+  export function usePracticeReferralsEnabled(): boolean;
+
   // Practice Locations and each office's Practice Playbook (ENABLE_APP_PRACTICE_PLAYBOOK).
   // Loads its own data; `initialOfficeId` opens that office's playbook first.
   export const PracticePlaybookScreen: ComponentType<{

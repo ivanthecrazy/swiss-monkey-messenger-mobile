@@ -6,7 +6,9 @@ import {
 } from "@mui/material";
 import { Browser } from "@capacitor/browser";
 import { getTokenStore, logout } from "@regimenthq/shell-auth";
-import { PresenceDot, resourceUrl, usePresence } from "@regimenthq/messenger-core";
+import {
+  PresenceDot, openReferPractice, resourceUrl, usePracticeReferralsEnabled, usePresence,
+} from "@regimenthq/messenger-core";
 import { unregisterPush } from "../services/push.ts";
 import { PLATFORM_ORIGIN } from "../services/config.ts";
 import { TOP_BAR } from "./topBarColors.ts";
@@ -16,6 +18,7 @@ import initials from "./account/initials.ts";
 import settingsIcon from "../assets/account/settings.svg";
 import helpIcon from "../assets/account/help.svg";
 import signOutIcon from "../assets/account/sign-out.svg";
+import referIcon from "../assets/account/refer.svg";
 import profileIcon from "../assets/work/user-check.svg";
 
 // The stored user carries more than shell-auth's User type declares (e.g. photo_url
@@ -64,7 +67,7 @@ const ProfileCard = ({ user }: { user: CurrentUser | null }) => (
 
 // The signed-in user's avatar in the root top bar (Figma "Profile button"), opening the
 // Account sheet (Figma "AC1 · Account"): who you are, then My profile (onOpenProfile, the
-// pro's own profile when the platform has it on — see Messenger), Settings, Help center
+// pro's own profile when the platform has it on — see Messenger), Settings, Refer a practice, Help center
 // and Sign out. The status dot is the user's own presence, as others see it — online while
 // they're looking at this bar, until the server says otherwise.
 const AccountButton = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
@@ -75,6 +78,8 @@ const AccountButton = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const presence = usePresence(user?.id) ?? "online";
+
+  const canReferPractice = usePracticeReferralsEnabled();
 
   const choose = (action: () => void) => () => { setSheetOpen(false); action(); };
 
@@ -125,6 +130,7 @@ const AccountButton = ({ onOpenProfile }: { onOpenProfile?: () => void }) => {
           <MenuCard>
             {onOpenProfile && <MenuRow icon={profileIcon} label="My profile" onClick={choose(onOpenProfile)} />}
             <MenuRow icon={settingsIcon} label="Settings" onClick={choose(() => navigate("/settings"))} />
+            {canReferPractice && <MenuRow icon={referIcon} label="Refer a practice" onClick={choose(openReferPractice)} />}
             <MenuRow
               icon={helpIcon}
               label="Help center"

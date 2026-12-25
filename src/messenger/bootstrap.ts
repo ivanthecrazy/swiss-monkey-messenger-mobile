@@ -34,6 +34,8 @@ const DEFAULT_FLAGS = {
   enableGiveBonus: false,
   // Members' own direct messages and teams: off until the server says otherwise.
   enableMemberChats: false,
+  // The "Refer a practice" button and form: likewise.
+  enablePracticeReferrals: false,
   // Links shown or copied in the app (a profile's public URL) point at the platform.
   platformOrigin: PLATFORM_ORIGIN,
 };
@@ -47,6 +49,7 @@ type ServerConfig = {
   enable_offer_acknowledgements?: boolean;
   enable_give_bonus?: boolean;
   enable_member_chats?: boolean;
+  enable_practice_referrals?: boolean;
 };
 
 // Pull the messenger feature flags from the platform (GET /api/config) so the
@@ -72,6 +75,7 @@ const loadFeatureFlags = async () => {
       enableGiveBonus: cfg.enable_give_bonus === true,
       // Professionals and office users start their own direct messages and teams.
       enableMemberChats: cfg.enable_member_chats === true,
+      enablePracticeReferrals: cfg.enable_practice_referrals === true,
       platformOrigin: PLATFORM_ORIGIN,
       // No org context in the desktop shell; only used for the web deep-link.
       currentOrganization: null,
