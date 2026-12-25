@@ -4,6 +4,15 @@ declare module "@regimenthq/messenger-core" {
   import { ComponentType, ReactNode } from "react";
 
   export const ChatProvider: ComponentType<{ currentUser: unknown; children: ReactNode }>;
+
+  // Status dots (online / away / offline). usePresence watches the user while mounted and
+  // is undefined until the server has said; PresenceDot sits at its parent's bottom right.
+  export type PresenceState = "online" | "away" | "offline";
+  export function usePresence(userId: number | null | undefined): PresenceState | undefined;
+  export const PresenceDot: ComponentType<{ state?: PresenceState }>;
+  export const PRESENCE_COLORS: Record<PresenceState, string>;
+  // The help center: `helpPath` (relative) once the platform's /help is live, else `fallbackUrl`.
+  export function resourceUrl(fallbackUrl: string, helpPath?: string): string;
   export const ChatsList: ComponentType<{
     chats: any[];
     onChatSelected: (chat: any) => void;
@@ -23,6 +32,12 @@ declare module "@regimenthq/messenger-core" {
     focusMessageId?: number | null;
     // Suppress the Conversation's own header title (the shell shows it elsewhere).
     hideTitle?: boolean;
+    // "mobile": the mobile chat room, with its own dark header (back, title, search and a
+    // ⋮ action sheet), Messages / Pinned / Files tabs and the one-row composer. The header
+    // takes the top safe-area inset itself.
+    variant?: "default" | "mobile";
+    onBack?: () => void;
+    title?: string;
   }>;
 
   export type AssistantTask = {
@@ -97,6 +112,8 @@ declare module "@regimenthq/messenger-core" {
     selectedChatId: number | null;
     onChatSelected: (chat: any) => void;
     refreshSignal?: number;
+    // The host's own quick-access tiles, after the pinned channels' (the AI Summary).
+    tiles?: { key: string; title: string; subtitle: string; onClick: () => void }[];
   }>;
 
   // The Alerts inbox. Navigation is delegated to the host.
@@ -107,6 +124,9 @@ declare module "@regimenthq/messenger-core" {
     onUnreadChange?: (count: number) => void;
     onOpenAttachment?: (url: string) => void;
     hideHeader?: boolean;
+    // "mobile": the phone's list (no header of its own); bump markAllReadSignal to mark all read.
+    variant?: "mobile";
+    markAllReadSignal?: number;
   }>;
 
   // Tabbed search results (Conversations + Messages). Host owns the input.
@@ -149,6 +169,14 @@ declare module "@regimenthq/messenger-core" {
   export const FilesList: ComponentType<{
     onOpenUrl?: (url: string) => void;
     hideHeader?: boolean;
+    // "mobile": the phone's layout. Download calls onSaveFile, which saves the file and
+    // resolves to where it went ("Files"); without it, Download opens onOpenUrl.
+    variant?: "mobile";
+    // onProgress gets the share saved so far (0–1), for the page's progress indicators.
+    onSaveFile?: (
+      file: { id: number; name: string; download_url?: string; url?: string; size?: number },
+      options?: { onProgress?: (fraction: number) => void },
+    ) => Promise<string>;
   }>;
 
   // A pro's Home: the onboarding checklist and their offices (GET /api/dashboard).
@@ -162,6 +190,8 @@ declare module "@regimenthq/messenger-core" {
     onOpenReports?: (report: { organizationSlug: string; id: number } | null) => void;
     // Compliance center links (/compliance_center) open the in-app one instead.
     onOpenComplianceCenter?: () => void;
+    // Practice playbook links (/organizations/:slug/office[/:id]) open the in-app one instead.
+    onOpenPlaybook?: (target: { slug: string; officeId: number | null }) => void;
   }>;
 
   // A web path → a one-time signed-in handoff URL (POST /api/web_sessions); absolute
@@ -232,12 +262,21 @@ declare module "@regimenthq/messenger-core" {
   // An organization's Team Members (GET /api/organizations/:slug/team, for members who
   // may manage the team): list, invite, edit, access level, remove, a professional's
   // schedule and report metrics. Loads its own data.
-  export const OrganizationTeamScreen: ComponentType<{ slug: string }>;
+  // variant "mobile" is the phone's layout; bumping inviteSignal opens its invite page.
+  export const OrganizationTeamScreen: ComponentType<{
+    slug: string;
+    variant?: "default" | "mobile";
+    inviteSignal?: number;
+  }>;
 
   // The organization's Contracts (ENABLE_APP_ORG_CONTRACTS): search, status filter, rate,
   // weekly limit, toolkit, BAA, bonus, closing and rehiring. Loads its own data; web pages
   // (an office's playbook, a job) open through onOpenWebPath.
-  export const OrganizationContractsScreen: ComponentType<{ slug: string; onOpenWebPath?: (path: string) => void }>;
+  export const OrganizationContractsScreen: ComponentType<{
+    slug: string;
+    onOpenWebPath?: (path: string) => void;
+    variant?: "default" | "mobile";
+  }>;
 
   export const OrganizationBillingScreen: ComponentType<{
     slug: string;
@@ -247,6 +286,13 @@ declare module "@regimenthq/messenger-core" {
     onOpenTimesheets?: (target: { slug: string; startDate: string; userId: number | string }) => void;
     // Any value; a change reloads the page (e.g. when an in-app browser closes).
     refreshSignal?: unknown;
+    // "mobile": the phone's layout (cards, sheets, an in-app receipt).
+    variant?: "default" | "mobile";
+    // Mobile: any change opens "How billing & payments work".
+    howItWorksSignal?: number;
+    // Saves a receipt's PDF to the phone, resolving to where it went; without it Download
+    // PDF opens the web's PDF.
+    onSaveFile?: (file: { name: string; blob: Blob }) => Promise<string>;
   }>;
 
   // Admin → Ops Assistant (ENABLE_APP_OPS_ASSISTANT): an admin's question-and-answer thread.
@@ -384,6 +430,7 @@ declare module "@regimenthq/messenger-core" {
     currentUserId?: number;
     isAdmin?: boolean;
     onOpenFile: (url: string) => void;
+    variant?: "default" | "mobile";
   }>;
 
   // The organization's Timesheets (ENABLE_APP_ORG_TIMESHEETS): the week per professional,
@@ -393,7 +440,33 @@ declare module "@regimenthq/messenger-core" {
     startDate?: string | null;
     userId?: number | string | null;
     onOpenUrl?: (url: string) => void;
+    variant?: "default" | "mobile";
   }>;
+
+  // "Refer a practice" (ENABLE_PRACTICE_REFERRALS): the header button (nothing while it's off), and the
+  // form, which its one mounted host shows on openReferPractice().
+  export const ReferPracticeButton: ComponentType<{
+    tone?: "light" | "dark"; compact?: boolean | "xs"; height?: number;
+  }>;
+  export const ReferPracticeDialogHost: ComponentType<{
+    currentUser: object | null; onBackToMessages?: () => void;
+  }>;
+  export function openReferPractice(): void;
+  export function usePracticeReferralsEnabled(): boolean;
+
+  // Practice Locations and each office's Practice Playbook (ENABLE_APP_PRACTICE_PLAYBOOK).
+  // Loads its own data; `initialOfficeId` opens that office's playbook first.
+  export const PracticePlaybookScreen: ComponentType<{
+    slug: string;
+    initialOfficeId?: number | null;
+    onOpenUrl: (url: string) => void;
+    variant?: "default" | "mobile";
+    // Bumping it adds a location (the top bar's "+"), when the viewer may.
+    addSignal?: number;
+  }>;
+
+  // The web's Practice Locations / Playbook path → its organization and office (null otherwise).
+  export function playbookPath(path: string): { slug: string; officeId: number | null } | null;
 }
 
 declare module "@rails/actioncable" {

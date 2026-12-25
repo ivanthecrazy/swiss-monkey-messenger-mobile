@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Box, CircularProgress, Dialog, IconButton, InputAdornment, List, ListItemButton, ListItemIcon, ListItemText,
+  Box, CircularProgress, Dialog, InputAdornment, List, ListItemButton, ListItemIcon, ListItemText,
   TextField, Typography,
 } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import {
   searchOrganizations, selectOrganization, useCurrentOrganization, type Organization,
 } from "../services/currentOrganization.ts";
+import TopBar from "./TopBar.tsx";
 
 const SEARCH_DELAY_MS = 250;
 
@@ -81,15 +81,11 @@ const OrganizationPicker = ({ open, onClose }: { open: boolean; onClose: () => v
       fullScreen
       PaperProps={{
         sx: {
-          pt: "var(--safe-area-inset-top, env(safe-area-inset-top))",
           pb: "var(--safe-area-inset-bottom, env(safe-area-inset-bottom))",
         },
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, px: 1, py: 0.5, borderBottom: "1px solid #EBEBF1", flexShrink: 0 }}>
-        <IconButton onClick={onClose} aria-label="Back" edge="start"><ArrowBackIcon /></IconButton>
-        <Typography sx={{ flex: 1, fontWeight: 700, fontSize: 16 }}>Switch organization</Typography>
-      </Box>
+      <TopBar variant="pushed" onBack={onClose} title="Switch organization" />
       <Box sx={{ px: 2, pt: 1.5, flexShrink: 0 }}>
         <TextField
           fullWidth

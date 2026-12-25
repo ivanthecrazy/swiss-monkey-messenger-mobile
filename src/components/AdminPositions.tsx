@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import { Browser } from "@capacitor/browser";
 import { AdminPositionsContent } from "@regimenthq/messenger-core";
 
-// Admin → Positions (ENABLE_APP_ADMIN_POSITIONS, admins only), under More's Admin heading: every
+// Admin → Positions (ENABLE_APP_ADMIN_POSITIONS, admins only), a card on the Admin tab: every
 // engagement, with status, edit, end of engagement and rate change (sent to the owner for
 // approval), the offer, terms, notes, work diary and a message to the professional. The page is
 // messenger-core's, shared with the web and the desktop; the back bar names the page. Message

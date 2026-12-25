@@ -2,16 +2,17 @@ import { useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { OrganizationReportsScreen } from "@regimenthq/messenger-core";
 import { getTokenStore } from "@regimenthq/shell-auth";
-import { useCurrentOrganization } from "../services/currentOrganization.ts";
+import { canChooseOrganization, useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
 
-// The current organization's Productivity Reports (ENABLE_APP_ORG_REPORTS), under More:
+// The current organization's Productivity Reports (ENABLE_APP_ORG_REPORTS), a card on the Work tab:
 // every professional's daily reports, then one to read. The screen is messenger-core's,
-// shared with the desktop. Attachments open in the in-app browser. The organization is the
+// shared with the desktop; the phone gets its own layout (variant="mobile"). Attachments open in the in-app browser. The organization is the
 // back bar's pill. A pro's own reports are the "reports" tab (ProductivityReportsScreen).
 const OrganizationReports = ({ onOpenUrl }: { onOpenUrl: (url: string) => void }) => {
   const user = getTokenStore().getUser() as { id?: number; admin?: boolean } | null;
-  const { loaded, current, allOrganizations } = useCurrentOrganization();
+  const organizations = useCurrentOrganization();
+  const { loaded, current } = organizations;
   const [pickerOpen, setPickerOpen] = useState(false);
 
   let body = null;
@@ -31,10 +32,11 @@ const OrganizationReports = ({ onOpenUrl }: { onOpenUrl: (url: string) => void }
         currentUserId={user?.id}
         isAdmin={Boolean(user?.admin)}
         onOpenFile={onOpenUrl}
+        variant="mobile"
       />
     );
-  } else if (loaded && allOrganizations) {
-    // An admin who hasn't picked an organization yet.
+  } else if (loaded && !current && canChooseOrganization(organizations)) {
+    // Nothing picked yet (an admin, or a member of several organizations).
     body = (
       <Box sx={{ p: 4, textAlign: "center" }}>
         <Typography sx={{ mb: 2, color: "#45454B" }}>Choose an organization to see its productivity reports.</Typography>

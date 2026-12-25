@@ -3,7 +3,7 @@ import { Box } from "@mui/material";
 import { Browser } from "@capacitor/browser";
 import { AdminOrganizationContent, AdminOrganizationsContent } from "@regimenthq/messenger-core";
 
-// Admin → Organizations (ENABLE_APP_ADMIN_ORGANIZATIONS, admins only), under More's Admin heading:
+// Admin → Organizations (ENABLE_APP_ADMIN_ORGANIZATIONS, admins only), a card on the Admin tab:
 // every practice, and in place of the list one organization's page (its Back returns to the list)
 // with its subscription, settings, owners, users and offices. Both are messenger-core's, shared with
 // the web and the desktop; the back bar names the screen. Messaging an owner opens the support chat

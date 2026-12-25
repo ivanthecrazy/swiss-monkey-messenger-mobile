@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import { AllPaymentsContent } from "@regimenthq/messenger-core";
 
-// Admin → All Payments (ENABLE_APP_ADMIN_ALL_PAYMENTS, admins only), under More's Admin heading:
+// Admin → All Payments (ENABLE_APP_ADMIN_ALL_PAYMENTS, admins only), a card on the Admin tab:
 // every payment, filtered, each with its history; failed charges can be retried and drafted
 // fixed-rate charges voided. The page is messenger-core's, shared with the web and the desktop; the
 // back bar names the page. The admin pages and receipts open in the browser.

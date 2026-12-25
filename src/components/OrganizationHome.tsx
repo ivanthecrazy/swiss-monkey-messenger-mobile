@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { OrganizationHomeScreen } from "@regimenthq/messenger-core";
-import { useCurrentOrganization } from "../services/currentOrganization.ts";
+import { canChooseOrganization, useCurrentOrganization } from "../services/currentOrganization.ts";
 import OrganizationPicker from "./OrganizationPicker.tsx";
-import OrganizationPill from "./OrganizationPill.tsx";
 
-// An office user's Home (ENABLE_APP_DASHBOARD): the current organization's dashboard, with
-// the organization picker above it for someone in more than one.
+// An office user's Home (ENABLE_APP_DASHBOARD): the current organization's dashboard. The
+// organization is switched from the top bar.
 const OrganizationHome = ({
   onOpenUrl, onOpenWebPath, onOpenReports,
 }: {
@@ -14,25 +13,22 @@ const OrganizationHome = ({
   onOpenWebPath: (path: string) => void;
   onOpenReports?: () => void;
 }) => {
-  const { loaded, current, organizations, hasMore, allOrganizations } = useCurrentOrganization();
+  const organizations = useCurrentOrganization();
+  const { loaded, current } = organizations;
   const [pickerOpen, setPickerOpen] = useState(false);
-  const canSwitch = allOrganizations || hasMore || organizations.length > 1;
 
   let body = null;
   if (current) {
     body = (
-      <>
-        {canSwitch && <Box sx={{ display: "flex", px: 2, pt: 2 }}><OrganizationPill /></Box>}
-        <OrganizationHomeScreen
-          organization={current}
-          onOpenUrl={onOpenUrl}
-          onOpenWebPath={onOpenWebPath}
-          onOpenReports={onOpenReports}
-        />
-      </>
+      <OrganizationHomeScreen
+        organization={current}
+        onOpenUrl={onOpenUrl}
+        onOpenWebPath={onOpenWebPath}
+        onOpenReports={onOpenReports}
+      />
     );
-  } else if (loaded && allOrganizations) {
-    // An admin who hasn't picked an organization yet.
+  } else if (loaded && !current && canChooseOrganization(organizations)) {
+    // Nothing picked yet (an admin, or a member of several organizations).
     body = (
       <Box sx={{ p: 4, textAlign: "center" }}>
         <Typography sx={{ mb: 2, color: "#45454B" }}>Choose an organization to see its dashboard.</Typography>

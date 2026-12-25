@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import { AdminUsersContent } from "@regimenthq/messenger-core";
 
-// Admin → Users (ENABLE_APP_ADMIN_USERS, admins only), under More's Admin heading: every account —
+// Admin → Users (ENABLE_APP_ADMIN_USERS, admins only), a card on the Admin tab: every account —
 // messenger-core's, shared with the web and the desktop; the back bar names the screen. Messaging a
 // user opens the support chat in Chats (`onOpenChat`); a user's page goes through `onOpenWebPath`
 // (AdminPageStack). "Become user" is web-only.
